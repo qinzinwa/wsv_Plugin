@@ -18,6 +18,8 @@ export const SETTINGS_SECTIONS: {
   { key: 'wsv.format.enable', title: '文档格式化', desc: '使用「格式化文档」按 4 空格规范化缩进' },
   { key: 'wsv.hover.enable', title: '悬停提示', desc: '鼠标悬停显示成员签名、类型与注释' },
   { key: 'wsv.inlayHints.enable', title: '内联类型提示', desc: '在成员名后直接显示类型、返回值类型与初始值' },
+  { key: 'wsv.compactAttributes.enable', title: '紧凑显示', desc: '成员定义行上的属性表默认收起，光标停到那一行时自动展开' },
+  { key: 'wsv.crossFile.enable', title: '跨文件符号索引', desc: '索引工作区里的其它 .wsv 文件，跳转定义与成员检查会跨文件生效' },
   { key: 'wsv.update.enable', title: '自动更新检查', desc: '每天联网读取仓库里的版本清单，发现新版本时提醒' },
 ];
 
@@ -117,6 +119,12 @@ function renderHtml(version: string): string {
   <h2>设置</h2>
   ${toggles}
 
+  <h2>版本与更新</h2>
+  <div class="action-row">
+    <button id="check-update">检查更新</button>
+    <span class="status" id="update-status"></span>
+  </div>
+
   <h2>AGENTS.md 引导</h2>
   <div class="row">
     <span class="label">
@@ -150,6 +158,16 @@ function renderHtml(version: string): string {
     }
     const btn = document.getElementById('agents-guide');
     const status = document.getElementById('agents-status');
+    const updateBtn = document.getElementById('check-update');
+    const updateStatus = document.getElementById('update-status');
+    if (updateBtn) {
+      updateBtn.addEventListener('click', () => {
+        updateBtn.disabled = true;
+        updateStatus.className = 'status';
+        updateStatus.textContent = '正在检查…';
+        vscode.postMessage({ type: 'check-update' });
+      });
+    }
     if (btn) {
       btn.addEventListener('click', () => {
         btn.disabled = true;
@@ -160,7 +178,16 @@ function renderHtml(version: string): string {
     }
     window.addEventListener('message', (ev) => {
       const msg = ev.data;
-      if (!msg || msg.type !== 'agents-guide-result') {
+      if (!msg) {
+        return;
+      }
+      if (msg.type === 'update-checked') {
+        if (updateBtn) updateBtn.disabled = false;
+        updateStatus.className = 'status';
+        updateStatus.textContent = msg.message;
+        return;
+      }
+      if (msg.type !== 'agents-guide-result') {
         return;
       }
       if (btn) btn.disabled = false;
@@ -205,6 +232,14 @@ export class WsvSettingsPanel {
           .getConfiguration()
           .update(msg.key, !!msg.value, vscode.ConfigurationTarget.Workspace)
           .then(() => this.render(), () => undefined);
+      }
+      if (msg?.type === 'check-update') {
+        void vscode.commands.executeCommand('wsv.checkUpdate');
+        const status = this.panel.webview.postMessage({
+          type: 'update-checked',
+          message: '已发起检查，结果见通知。',
+        });
+        void status;
       }
       if (msg?.type === 'agents-guide') {
         void applyAgentsGuide(this.context).then((result) => {
