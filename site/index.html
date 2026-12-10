@@ -147,10 +147,22 @@
 </section>
 <section class="feature-band">
   <div class="feature-band-in">
-    <div class="fb-item"><h3>行号换算</h3><p>火山行号 ↔ 源码行号双向对应</p></div>
-    <div class="fb-item"><h3>官方分组类表</h3><p>包 / 类 / 变量 / 方法 / 语句树逐列对齐</p></div>
-    <div class="fb-item"><h3>纯标准库安装</h3><p>一条命令拉取即用，自动跟随系统代理</p></div>
-    <div class="fb-item"><h3>完全开源</h3><p>解析器、脚本与官网全部公开</p></div>
+    <div class="fb-item">
+      <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h3M8 13h8M8 16h5M16 8l2 2-2 2" /></svg>
+      <div><h3>行号换算</h3><p>火山行号 ↔ 源码行号双向对应</p></div>
+    </div>
+    <div class="fb-item">
+      <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M10 10v9M15 10v9M7 7.5h.01M12 7.5h.01" /></svg>
+      <div><h3>官方分组类表</h3><p>包 / 类 / 变量 / 方法 / 语句树逐列对齐</p></div>
+    </div>
+    <div class="fb-item">
+      <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3M5.6 18.4l2.1-2.1M12 18v3M18.4 18.4l-2.1-2.1M18 12h3M18.4 5.6l-2.1 2.1M9 10h6v7H9zM10 8h4" /></svg>
+      <div><h3>纯标准库安装</h3><p>一条命令拉取即用，自动跟随系统代理</p></div>
+    </div>
+    <div class="fb-item">
+      <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-2.8 7.8-7 10-4.2-2.2-7-5.5-7-10V6zM9 12l2 2 4-4" /></svg>
+      <div><h3>完全开源</h3><p>解析器、脚本与官网全部公开</p></div>
+    </div>
   </div>
 </section>
 <section class="sec" id="why">
@@ -158,16 +170,19 @@
   <div class="sec-body">
     <div class="grid3">
       <article>
-        <h3>火山行号不是源码行号</h3>
-        <p>火山 IDE 的类表把包、类、成员变量、常量、方法、参数，以及方法里的每条语句各占一行，编号连续重排。照着官方截图报行号，AI 十有八九找错位置。</p>
+        <span class="problem-no">01</span><svg class="problem-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h5M8 16h3M16 14v4M14 16h4" /></svg>
+        <div><h3>火山行号不是源码行号</h3>
+        <p>火山 IDE 的类表把包、类、成员变量、常量、方法、参数，以及方法里的每条语句各占一行，编号连续重排。照着官方截图报行号，AI 十有八九找错位置。</p></div>
       </article>
       <article>
-        <h3>类表是火山开发者的入口</h3>
-        <p>看一个类，习惯从类表进：成员、属性表、语句树一次看全。编辑器里只有一棵文本树，结构得自己从代码里读。</p>
+        <span class="problem-no">02</span><svg class="problem-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M10 10v9M15 10v9" /></svg>
+        <div><h3>类表是火山开发者的入口</h3>
+        <p>看一个类，习惯从类表进：成员、属性表、语句树一次看全。编辑器里只有一棵文本树，结构得自己从代码里读。</p></div>
       </article>
       <article>
-        <h3>AI 需要能自己定位</h3>
-        <p>行号换算做成命令行工具，一次调用就能拿到「火山行 12 → 源码第 21 行」以及那一行的代码，输出以省 token 为第一原则。</p>
+        <span class="problem-no">03</span><svg class="problem-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h4M8 16h6M16 15l2 2 3-4" /></svg>
+        <div><h3>AI 需要能自己定位</h3>
+        <p>行号换算做成命令行工具，一次调用就能拿到「火山行 12 → 源码第 21 行」以及那一行的代码，输出以省 token 为第一原则。</p></div>
       </article>
     </div>
   </div>
@@ -273,8 +288,8 @@
   <div class="sec-body">
     <p class="lead-wide">只要机器上有 Python 3。脚本从 GitHub 拉到临时目录的随机文件名下再运行，不落在工作目录里。</p>
     <div class="install-grid">
-      <div class="install-card">
-        <div class="install-os">通用 · Windows / macOS / Linux</div>
+      <div class="install-card install-primary">
+        <div class="install-os">推荐 · Windows / macOS / Linux</div>
         <div class="code">
           <div class="code-bar"><span class="code-title">下载到临时目录并运行</span><button class="copy" data-copy="python -c &quot;import urllib.request,tempfile,os,runpy;u='https://raw.githubusercontent.com/qinzinwa/wsv_Plugin/main/install.py';p=os.path.join(tempfile.gettempdir(),'wsv-install-'+os.urandom(4).hex()+'.py');open(p,'wb').write(urllib.request.urlopen(u).read());runpy.run_path(p,run_name='__main__')&quot;">复制</button></div>
           <pre class="is-folded"><code>python -c "import urllib.request,tempfile,os,runpy;u='https://raw.githubusercontent.com/qinzinwa/wsv_Plugin/main/install.py';p=os.path.join(tempfile.gettempdir(),'wsv-install-'+os.urandom(4).hex()+'.py');open(p,'wb').write(urllib.request.urlopen(u).read());runpy.run_path(p,run_name='__main__')"</code></pre>
@@ -335,24 +350,18 @@
 <section class="sec" id="license">
   <div class="sec-head"><span class="no">07</span><h2>许可</h2></div>
   <div class="sec-body">
-    <div class="lic-grid">
-      <div class="lic-card">
-        <span class="lic-k">现在</span>
-        <h3>仅限非商业用途</h3>
-        <p>学习、评估、内部研究随便用；不得用于以商业获利为目的的场景，也不得用于与许可方构成竞争的商业活动。</p>
+    <div class="license-panel">
+      <div class="license-title">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 3h12l7 7v19H7zM19 3v8h7M11 17h11M11 21h11M11 25h7" /></svg>
+        <div><span class="lic-k">当前许可</span><h3></h3>BSL 1.1</h3><p></p>Business Source License 1.1（自定义版）</p></div>
       </div>
-      <div class="lic-card">
-        <span class="lic-k">2029-01-01</span>
-        <h3>自动转为 EUPL-1.2</h3>
-        <p>变更日期一到，本许可自动转为欧洲公有许可 1.2，此后按开源协议使用。</p>
-      </div>
-      <div class="lic-card">
-        <span class="lic-k">商业授权</span>
-        <h3>需另行签署书面授权</h3>
-        <p>商业使用请与广州翊柯信息技术有限公司联系签署授权书。</p>
+      <div class="license-terms">
+        <div class="license-term"><span class="term-mark">01</span><div><h4></h4>当前使用范围</h4><p></p>可用于学习、评估和内部研究；不得用于以商业获利为目的的场景，也不得用于与许可方构成竞争的商业活动。</p></div></div>
+        <div class="license-term"><span class="term-mark">02</span><div><h4></h4>变更日期</h4><p></p>自 2029-01-01 起，许可自动转为 EUPL-1.2，此后按该开源协议使用。</p></div></div>
+        <div class="license-term"><span class="term-mark">03</span><div><h4></h4>商业授权</h4><p></p>商业使用需与广州翊柯信息技术有限公司另行签署书面授权。</p></div></div>
       </div>
     </div>
-    <p class="lic-foot">Business Source License 1.1（自定义版）· <a href="https://github.com/qinzinwa/wsv_Plugin/blob/main/LICENSE" target="_blank" rel="noreferrer">查看 LICENSE 原文</a></p>
+    <p class="lic-foot"><a href="https://github.com/qinzinwa/wsv_Plugin/blob/main/LICENSE" target="_blank" rel="noreferrer">阅读 LICENSE 原文 →</a></p>
   </div>
 </section>
 </main>

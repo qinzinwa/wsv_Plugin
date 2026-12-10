@@ -96,10 +96,13 @@ button { font-family: var(--sans); }
   margin: 0 auto;
   padding: 72px var(--pad) 56px;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 38px;
-  text-align: center;
+  gap: 48px;
+  text-align: left;
+}
+.hero-copy {
+  flex: 0 0 38%;
 }
 .hero-kicker {
   margin: 0 0 16px;
@@ -132,7 +135,7 @@ button { font-family: var(--sans); }
   max-width: 62ch;
 }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; }
-.hero .cta { justify-content: center; }
+.hero .cta { justify-content: flex-start; }
 .btn {
   display: inline-block;
   padding: 10px 18px;
@@ -155,7 +158,7 @@ button { font-family: var(--sans); }
   overflow: hidden;
   box-shadow: 0 26px 56px -34px rgba(20, 22, 26, 0.5);
 }
-.ide-hero { width: 100%; max-width: 860px; }
+.ide-hero { width: 100%; max-width: 860px; flex: 1; min-width: 0; }
 .ide-bar {
   display: flex;
   align-items: center;
@@ -234,17 +237,19 @@ button { font-family: var(--sans); }
 .vt .attr { color: #6b7076; }
 
 /* ---------- 特性带 ---------- */
-.feature-band { border-bottom: 1px solid var(--line); }
+.feature-band { background: #f8f6f2; border-bottom: 1px solid var(--line); }
 .feature-band-in {
   max-width: var(--w);
   margin: 0 auto;
-  padding: 22px var(--pad) 24px;
+  padding: 24px var(--pad) 26px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
 }
-.fb-item h3 { margin: 0 0 5px; font-size: 14.5px; font-weight: 700; }
-.fb-item p { margin: 0; font-size: 13px; line-height: 1.7; color: var(--ink-3); }
+.fb-item { display: flex; align-items: flex-start; gap: 12px; padding: 2px 18px; border-left: 1px solid #dcded9; }
+.fb-item:first-child { padding-left: 0; border-left: 0; }
+.feature-icon { width: 23px; height: 23px; flex: none; margin-top: 2px; fill: none; stroke: var(--fire-deep); stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+.fb-item h3 { margin: 0 0 4px; font-size: 14.5px; font-weight: 700; }
+.fb-item p { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--ink-3); }
 
 /* ---------- 通用区块 ---------- */
 .sec { padding: 74px 0; border-bottom: 1px solid var(--line); }
@@ -252,13 +257,12 @@ button { font-family: var(--sans); }
 .sec-head {
   max-width: var(--w);
   margin: 0 auto 30px;
-  padding: 0 var(--pad) 18px;
-  border-bottom: 1px solid var(--line);
+  padding: 0 var(--pad);
   display: flex;
   align-items: baseline;
-  gap: 16px;
+  gap: 14px;
 }
-.sec-head .no { font-family: var(--mono); font-size: 13px; color: #c0c6cb; width: 26px; }
+.sec-head .no { font-family: var(--mono); font-size: 12px; color: var(--fire-deep); width: 26px; }
 .sec-head h2 {
   margin: 0;
   font-size: clamp(1.4rem, 2.4vw, 1.85rem);
@@ -282,6 +286,13 @@ button { font-family: var(--sans); }
 .grid3 article, .grid3 .cell { background: var(--base); padding: 24px 24px 22px; }
 .grid3 h3 { margin: 0 0 9px; font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; }
 .grid3 p { margin: 0; font-size: 14.5px; line-height: 1.8; color: var(--ink-2); }
+#why .grid3 { display: block; border: 0; background: transparent; }
+#why .grid3 article { display: grid; grid-template-columns: 34px 34px minmax(0, 1fr); align-items: start; gap: 14px; padding: 20px 0; border-top: 1px solid var(--line); }
+#why .grid3 article:last-child { border-bottom: 1px solid var(--line); }
+#why .grid3 h3 { margin: 0 0 5px; }
+#why .grid3 p { max-width: 78ch; }
+.problem-no { padding-top: 2px; color: var(--fire-deep); font: 12px var(--mono); }
+.problem-icon { width: 23px; height: 23px; fill: none; stroke: #7a817f; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 .two-col {
   display: grid;
@@ -398,7 +409,7 @@ pre.is-folded code { display: block; overflow: hidden; text-overflow: ellipsis; 
 .fold-toggle:hover { background: #eef0ec; color: var(--ink); }
 
 /* ---------- 安装 ---------- */
-.install-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.install-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .install-card {
   border: 1px solid var(--line);
   border-radius: 5px;
@@ -407,6 +418,7 @@ pre.is-folded code { display: block; overflow: hidden; text-overflow: ellipsis; 
   display: flex;
   flex-direction: column;
 }
+.install-primary { grid-column: 1 / -1; background: #fbfaf8; border-left: 3px solid var(--fire); }
 .install-os {
   font-family: var(--mono);
   font-size: 11.5px;
@@ -431,18 +443,21 @@ pre.is-folded code { display: block; overflow: hidden; text-overflow: ellipsis; 
 .install-facts b { display: block; margin-bottom: 3px; font-size: 14px; color: var(--ink); }
 
 /* ---------- 许可 ---------- */
-.lic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.lic-card {
-  border: 1px solid var(--line);
-  border-top: 2px solid var(--fire);
-  border-radius: 4px;
-  padding: 20px 22px 22px;
-}
-.lic-k { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; color: var(--fire-deep); }
-.lic-card h3 { margin: 10px 0 8px; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
-.lic-card p { margin: 0; font-size: 14px; line-height: 1.8; color: var(--ink-2); }
-.lic-foot { margin: 20px 0 0; font-size: 13.5px; color: var(--ink-3); }
-.lic-foot a { color: var(--fire-deep); }
+.license-panel { display: grid; grid-template-columns: minmax(210px, 0.72fr) minmax(0, 1.8fr); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
+.license-title { display: flex; align-items: flex-start; gap: 16px; padding: 28px 28px 28px 0; border-right: 1px solid var(--line); }
+.license-title svg { width: 30px; height: 30px; flex: none; margin-top: 3px; fill: none; stroke: var(--fire-deep); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.lic-k { font: 11.5px var(--mono); letter-spacing: 0.06em; color: var(--fire-deep); }
+.license-title h3 { margin: 4px 0 2px; font-size: 25px; line-height: 1.3; font-weight: 800; }
+.license-title p { margin: 0; font-size: 12.5px; color: var(--ink-3); }
+.license-terms { padding-left: 30px; }
+.license-term { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 17px 0; border-bottom: 1px solid var(--line-2); }
+.license-term:last-child { border-bottom: 0; }
+.term-mark { padding-top: 2px; color: var(--fire-deep); font: 11px var(--mono); }
+.license-term h4 { margin: 0 0 3px; font-size: 14px; font-weight: 700; }
+.license-term p { margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.75; }
+.lic-foot { margin: 14px 0 0; font-size: 13px; }
+.lic-foot a { color: var(--fire-deep); text-decoration: none; }
+.lic-foot a:hover { text-decoration: underline; }
 
 /* ---------- 页脚 ---------- */
 .foot { padding: 40px 0 46px; }
@@ -469,8 +484,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--fire); outline-
   .story { grid-template-columns: 1fr; gap: 30px; }
   .story-stage { position: static; }
   .two-col, .two-col.reverse { grid-template-columns: 1fr; }
-  .grid3, .install-grid, .install-facts, .lic-grid { grid-template-columns: 1fr; }
-  .feature-band-in { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid3, .install-grid, .install-facts { grid-template-columns: 1fr; }
+  .install-primary { grid-column: auto; }
+  .license-panel { grid-template-columns: minmax(170px, 0.65fr) minmax(0, 1.35fr); }
+  .feature-band-in { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 20px; }
+  .fb-item:nth-child(3) { border-left: 0; padding-left: 0; }
 }
 
 @media (max-width: 720px) {
@@ -499,9 +517,18 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--fire); outline-
     cursor: pointer;
   }
   .burger span { width: 18px; height: 1.5px; background: var(--ink); }
-  .hero-in { padding: 54px var(--pad) 46px; }
+  .hero-in { padding: 54px var(--pad) 46px; flex-direction: column; gap: 32px; text-align: center; }
+  .hero-copy { flex: auto; }
+  .hero .cta { justify-content: center; }
   .sec { padding: 56px 0; }
-  .feature-band-in { grid-template-columns: 1fr; }
+  .feature-band-in { grid-template-columns: 1fr; gap: 0; }
+  .fb-item, .fb-item:first-child, .fb-item:nth-child(3) { padding: 13px 0; border-left: 0; border-top: 1px solid #dcded9; }
+  .fb-item:first-child { border-top: 0; }
+  #why .grid3 article { grid-template-columns: 28px 28px minmax(0, 1fr); gap: 9px; }
+  .license-panel { grid-template-columns: 1fr; }
+  .license-title { padding: 22px 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  .license-terms { padding-left: 0; }
+  .license-term { grid-template-columns: 28px minmax(0, 1fr); gap: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
