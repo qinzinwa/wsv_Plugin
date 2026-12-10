@@ -19,6 +19,7 @@ export const SETTINGS_SECTIONS: {
   { key: 'wsv.hover.enable', title: '悬停提示', desc: '鼠标悬停显示成员签名、类型与注释' },
   { key: 'wsv.inlayHints.enable', title: '内联类型提示', desc: '在成员名后直接显示类型、返回值类型与初始值' },
   { key: 'wsv.compactAttributes.enable', title: '紧凑显示', desc: '成员定义行上的属性表默认收起，光标停到那一行时自动展开' },
+  { key: 'wsv.mathOperators.enable', title: '数学符号', desc: '运算符按数学写法显示：== 变 =、!= 与 <> 变 ≠、<= 变 ≤、>= 变 ≥' },
   { key: 'wsv.crossFile.enable', title: '跨文件符号索引', desc: '索引工作区里的其它 .wsv 文件，跳转定义与成员检查会跨文件生效' },
   { key: 'wsv.update.enable', title: '自动更新检查', desc: '每天联网读取仓库里的版本清单，发现新版本时提醒' },
 ];

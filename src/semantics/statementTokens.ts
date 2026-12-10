@@ -4,7 +4,16 @@
  * 官方类表里语句是带颜色的，这里给出同样的观感。
  */
 
-export type StmtTokenKind = 'keyword' | 'string' | 'number' | 'bool' | 'comment' | 'type' | 'call' | 'plain';
+export type StmtTokenKind =
+  | 'keyword'
+  | 'string'
+  | 'number'
+  | 'bool'
+  | 'comment'
+  | 'type'
+  | 'call'
+  | 'operator'
+  | 'plain';
 
 export interface StmtToken {
   kind: StmtTokenKind;
@@ -33,6 +42,15 @@ const KEYWORDS = new Set([
 const BOOLEANS = new Set(['真', '假', 'true', 'false']);
 
 const WORD_CHAR = /[\p{L}\p{N}_]/u;
+
+/** 运算符的数学写法，与编辑器里的显示一致 */
+const OPERATOR_MATH: Record<string, string> = {
+  '==': '=',
+  '!=': '≠',
+  '<>': '≠',
+  '<=': '≤',
+  '>=': '≥',
+};
 
 function isWordChar(c: string): boolean {
   return c !== '' && WORD_CHAR.test(c);
@@ -68,6 +86,14 @@ export function tokenizeStatement(text: string): StmtToken[] {
       j = Math.min(j + 1, text.length);
       tokens.push({ kind: 'string', text: text.slice(i, j) });
       i = j;
+      continue;
+    }
+
+    const op = OPERATOR_MATH[text.slice(i, i + 2)];
+    if (op) {
+      flush();
+      tokens.push({ kind: 'operator', text: op });
+      i += 2;
       continue;
     }
 

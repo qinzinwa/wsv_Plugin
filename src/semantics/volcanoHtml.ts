@@ -34,6 +34,7 @@ const BLOCK_TITLE: Record<string, string> = {
 };
 
 const TOKEN_CLASS: Record<string, string> = {
+  operator: 'tok-op',
   keyword: 'tok-kw',
   string: 'tok-str',
   number: 'tok-num',
@@ -141,6 +142,7 @@ export const VOLCANO_TABLE_CSS = [
   '.stmt { display: flex; gap: 10px; align-items: baseline; }',
   '.sno { width: 34px; flex: 0 0 34px; text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }',
   '.stext { font-family: var(--code); white-space: pre-wrap; }',
+  '.tok-op { color: var(--vscode-textLink-foreground, #4b8fd6); font-weight: 600; }',
   '.tok-kw { color: var(--vscode-textLink-foreground, #4b8fd6); }',
   '.tok-bool { color: var(--vscode-textLink-foreground, #4b8fd6); }',
   '.tok-call { color: var(--vscode-textLink-foreground, #4b8fd6); }',
