@@ -22,6 +22,7 @@ import { WsvOnTypeFormattingProvider } from './providers/onTypeIndent';
 import { WsvCodeActionProvider } from './providers/codeActions';
 import { WsvLineMapPanel } from './providers/lineMapPanel';
 import { WsvLineStatus } from './providers/lineStatus';
+import { WsvCompactAttributes } from './providers/compactAttributes';
 import { WsvSettingsPanel } from './providers/settingsPage';
 import { WsvStructurePanel } from './providers/structurePanel';
 import { WsvVolcanoTable } from './providers/volcanoTable';
@@ -97,6 +98,7 @@ export function activate(context: vscode.ExtensionContext): void {
     } else {
       diagnosticCollection.delete(document.uri);
     }
+    compact.refresh(document);
     if (config().get<string>('trace.parsing', 'off') === 'messages') {
       const index = getIndex(document.uri.toString(), document.getText());
       const errors = index.program.diagnostics.filter((d) => d.severity === 'error').length;
@@ -120,6 +122,8 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const lineStatus = new WsvLineStatus();
   context.subscriptions.push(lineStatus);
+  const compact = new WsvCompactAttributes();
+  context.subscriptions.push(compact);
   const updateLineStatus = (): void => {
     const editor = vscode.window.activeTextEditor;
     if (editor) {
@@ -155,6 +159,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration('wsv')) {
         vscode.workspace.textDocuments.filter((d) => d.languageId === 'wsv').forEach(refresh);
+        compact.refreshAll();
       }
       if (e.affectsConfiguration('wsv.library')) {
         scanLibrary();
@@ -224,6 +229,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   vscode.workspace.textDocuments.filter((d) => d.languageId === 'wsv').forEach(refresh);
   updateLineStatus();
+  compact.refreshAll();
 
   // 后台建立工作区符号索引
   if (config().get<boolean>('crossFile.enable', true)) {

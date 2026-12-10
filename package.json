@@ -285,6 +285,11 @@
           "default": true,
           "description": "在成员名后显示内联类型提示（变量类型、方法返回值类型、类基础类、初始值）。"
         },
+        "wsv.compactAttributes.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "紧凑显示：成员定义行上的属性表默认收起，光标停到那一行时自动展开。"
+        },
         "wsv.update.enable": {
           "type": "boolean",
           "default": true,
