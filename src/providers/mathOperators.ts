@@ -3,6 +3,8 @@
  *
  * 编辑器不能改字面量，只能把原文藏起来再注入数学符号：
  * 原文设为透明，符号用 before 插在原位置。
+ *
+ * 注入文字属于装饰类型的一部分，每个符号要各一个类型 —— 装饰类型没法逐行给不同的文字。
  */
 
 import * as vscode from 'vscode';
@@ -16,13 +18,23 @@ const HIDDEN = vscode.window.createTextEditorDecorationType({
   rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed,
 });
 
-const SYMBOL = vscode.window.createTextEditorDecorationType({
-  rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed,
-  before: {
-    color: new vscode.ThemeColor('editorCursor.foreground'),
-    fontStyle: 'bold',
-  },
-});
+function symbolType(contentText: string): vscode.TextEditorDecorationType {
+  return vscode.window.createTextEditorDecorationType({
+    rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed,
+    before: {
+      contentText,
+      // 主题没有暴露运算符色，用链接色：亮色主题 #085AB2、暗色主题 #4daafc，两边都看得清
+      color: new vscode.ThemeColor('textLink.foreground'),
+      fontStyle: 'bold',
+    },
+  });
+}
+
+const SYMBOL_TYPES: Record<string, vscode.TextEditorDecorationType> = {
+  '≠': symbolType('≠'),
+  '≤': symbolType('≤'),
+  '≥': symbolType('≥'),
+};
 
 function statementsOf(items: WsvItem[], out: WsvItem[]): WsvItem[] {
   for (const item of items) {
@@ -73,13 +85,12 @@ export class WsvMathOperators {
       editor.document.languageId === 'wsv' &&
       vscode.workspace.getConfiguration('wsv').get<boolean>('mathOperators.enable', true);
     if (!enabled) {
-      editor.setDecorations(HIDDEN, []);
-      editor.setDecorations(SYMBOL, []);
+      this.clear(editor);
       return;
     }
     const index = getIndex(editor.document.uri.toString(), editor.document.getText());
     const hides: vscode.Range[] = [];
-    const symbols: vscode.Range[] = [];
+    const symbols = new Map<string, vscode.Range[]>();
     for (const item of statementsOf(index.program.items, [])) {
       const base = item.contentRange?.start;
       if (!base) {
@@ -91,11 +102,22 @@ export class WsvMathOperators {
         const end = base.character + edit.hide.end;
         hides.push(new vscode.Range(base.line, start, base.line, end));
         if (edit.inject) {
-          symbols.push(new vscode.Range(base.line, start, base.line, start));
+          const list = symbols.get(edit.inject) ?? [];
+          list.push(new vscode.Range(base.line, start, base.line, end));
+          symbols.set(edit.inject, list);
         }
       }
     }
     editor.setDecorations(HIDDEN, hides);
-    editor.setDecorations(SYMBOL, symbols);
+    for (const [symbol, type] of Object.entries(SYMBOL_TYPES)) {
+      editor.setDecorations(type, symbols.get(symbol) ?? []);
+    }
+  }
+
+  private clear(editor: vscode.TextEditor): void {
+    editor.setDecorations(HIDDEN, []);
+    for (const type of Object.values(SYMBOL_TYPES)) {
+      editor.setDecorations(type, []);
+    }
   }
 }
