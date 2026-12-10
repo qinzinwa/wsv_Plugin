@@ -2,7 +2,7 @@
   "name": "volcano-wsv",
   "displayName": "火山 WSV 语言支持",
   "description": "火山软件开发平台 .wsv 源码解析与语言服务：语法高亮、大纲视图、跳转定义、悬停提示、查找引用、重命名、语义折叠、格式化、语法诊断、AST 导出",
-  "version": "0.1.4",
+  "version": "0.1.1",
   "publisher": "qinzinwa",
   "author": "qinzinwa",
   "company": "广州翊柯信息技术有限公司",
