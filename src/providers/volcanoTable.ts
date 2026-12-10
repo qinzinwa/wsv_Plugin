@@ -9,6 +9,7 @@ import * as vscode from 'vscode';
 import { getIndex } from '../parser/cache';
 import { buildVolTable } from '../semantics/volcanoGroups';
 import { buildVolcanoTableHtml } from '../semantics/volcanoHtml';
+import { revealSourceLine } from './reveal';
 
 export class WsvVolcanoTable {
   static show(document: vscode.TextDocument): void {
@@ -27,12 +28,7 @@ export class WsvVolcanoTable {
 
     panel.webview.onDidReceiveMessage((msg: { type?: string; line?: number }) => {
       if (msg?.type === 'reveal' && typeof msg.line === 'number') {
-        const pos = new vscode.Position(msg.line, 0);
-        const editor = vscode.window.activeTextEditor;
-        if (editor && editor.document.uri.toString() === document.uri.toString()) {
-          editor.selection = new vscode.Selection(pos, pos);
-          editor.revealRange(new vscode.Range(pos, pos), vscode.TextEditorRevealType.InCenter);
-        }
+        void revealSourceLine(document, msg.line);
       }
     });
   }
