@@ -329,7 +329,7 @@ def proxy_candidates():
     return _PROXY_CACHE
 
 
-def fetch(url):
+def fetch(url, quiet=False):
     """下载内容；先走候选代理，再回退直连"""
     errors = []
     proxies = proxy_candidates()
@@ -340,7 +340,7 @@ def fetch(url):
         try:
             with opener.open(req, timeout=30) as resp:
                 data = resp.read()
-            if proxy:
+            if proxy and not quiet:
                 ok("已通过代理 %s 下载" % proxy)
             return data
         except urllib.error.HTTPError as err:
@@ -353,18 +353,34 @@ def fetch(url):
                 "\n  可用 WSV_PROXY=http://host:port 指定代理，或先让编辑器能正常访问 GitHub。")
 
 
+def version_key(text):
+    """把版本号拆成可比较的数字列表"""
+    parts = []
+    for chunk in str(text).split("."):
+        digits = "".join(ch for ch in chunk if ch.isdigit())
+        parts.append(int(digits) if digits else 0)
+    return parts
+
+
 def fetch_manifest():
-    """按镜像顺序取清单，取到第一个带版本号的为止"""
+    """各镜像都问一遍，取版本号最高的那个
+
+    GitHub raw 与 jsDelivr 的缓存过期时间不一样，发完版本总有一个还停在旧清单，
+    所以不能只看第一个能访问到的源。
+    """
+    best = None
     for base in MANIFEST_MIRRORS:
         url = base + "latest.json"
         try:
-            data = json.loads(fetch(url).decode("utf-8"))
+            data = json.loads(fetch(url, quiet=True).decode("utf-8"))
         except Fail:
             continue
-        if isinstance(data, dict) and data.get("version"):
+        if not isinstance(data, dict) or not data.get("version"):
+            continue
+        if best is None or version_key(data["version"]) > version_key(best["version"]):
             data["_source"] = url
-            return data
-    return None
+            best = data
+    return best
 
 
 def download_vsix(version, target):
