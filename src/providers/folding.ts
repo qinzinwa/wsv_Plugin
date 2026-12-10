@@ -4,8 +4,8 @@
  * 策略：
  *  - 成员（类 / 方法 / 语句块）可从成员定义行整体折叠到代码块结束，
  *    折叠后仍能看到成员名，符合 IDE 习惯；
- *  - 不再自动折叠跨行属性表 —— 火山 IDE 的属性表是成员定义的一部分，
- *    自动折起来会把成员类型和备注一起藏掉，反而看不清。
+ *  - 参数列表单独成段折叠，方法头下面一长串参数可以收起来；
+ *  - 跨行属性表折到属性表起始行，长属性不再占满整屏。
  */
 
 import * as vscode from 'vscode';
@@ -24,6 +24,21 @@ export class WsvFoldingRangeProvider implements vscode.FoldingRangeProvider {
           ranges.push(
             new vscode.FoldingRange(item.range.start.line, item.blockRange.end.line, vscode.FoldingRangeKind.Region),
           );
+        }
+        // 参数列表：连续几行参数收成一个折叠块
+        if (item.params.length) {
+          const first = item.params[0];
+          const last = item.params[item.params.length - 1];
+          if (last.range.end.line > first.range.start.line) {
+            ranges.push(
+              new vscode.FoldingRange(first.range.start.line, last.range.end.line, vscode.FoldingRangeKind.Region),
+            );
+          }
+        }
+        // 跨行属性表：折到属性表起始行
+        const attrs = item.attrs?.range;
+        if (attrs && attrs.start.line !== attrs.end.line) {
+          ranges.push(new vscode.FoldingRange(attrs.start.line, attrs.end.line, vscode.FoldingRangeKind.Region));
         }
         visit(item.params);
         visit(item.children);
