@@ -1,7 +1,7 @@
 {
-  "version": "0.1.2",
+  "version": "0.1.3",
   "publishedAt": "2026-12-10",
-  "changelog": "编辑器阅读体验：给函数调用与成员访问上色，长属性表默认收起。\n\n### 新增\n\n- 函数调用与成员访问（`文本类.取文本左边`）按语法上色，之前只有关键字、字符串和数字有色。\n- 紧凑显示：成员定义行上的属性表默认收起，光标停到那一行时自动展开，类型信息由内联提示补上。设置项 `wsv.compactAttributes.enable`。\n- 折叠：方法下面的参数列表、跨行属性表都能单独折起来。\n- 设置页新增「紧凑显示」「跨文件符号索引」开关，以及「检查更新」按钮。\n\n### 变更\n\n- 设置页的「检查更新」按钮直接触发一次手动更新检查。",
-  "downloadUrl": "https://raw.githubusercontent.com/qinzinwa/wsv_Plugin/main/release/volcano-wsv-0.1.2.vsix",
+  "changelog": "属性表看得清也改得动，操作符在 Cursor 主题下终于有颜色。\n\n### 新增\n\n- 属性表排版动作（光源灯泡 / 重构菜单）：「把属性表按每个属性一行展开」与「把属性表合并成一行」，一行一条属性，编辑时像表格。\n- 属性表收起时用内联提示补上成员注释，类型和说明都不会丢。\n\n### 修复\n\n- 比较运算符（`==` `!=` `<=` `>=` `<>`）与赋值符在 Cursor Light 主题下与正文同色，看不出是运算符 —— 主题把 `keyword.operator` 映射成正文色，改成落到关键字的配色规则上。\n- 跨行属性表不再被透明收起（会留下一串空行），改用折叠箭头收起。\n\n### 变更\n\n- 紧凑显示只处理单行属性表。",
+  "downloadUrl": "https://raw.githubusercontent.com/qinzinwa/wsv_Plugin/main/release/volcano-wsv-0.1.3.vsix",
   "releaseUrl": "https://github.com/qinzinwa/wsv_Plugin/releases"
 }
