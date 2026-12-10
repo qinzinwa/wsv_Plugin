@@ -77,6 +77,10 @@ export class WorkspaceIndex {
   /** 重新读取磁盘上被外部修改过的文件（源程序多在火山 IDE 里改） */
   async refreshChanged(): Promise<void> {
     for (const entry of [...this.files.values()]) {
+      // 打开着的文件以编辑器内容为准，由文档变更事件更新
+      if (vscode.workspace.textDocuments.some((d) => d.uri.toString() === entry.uri.toString())) {
+        continue;
+      }
       try {
         const stat = await vscode.workspace.fs.stat(entry.uri);
         if (stat.mtime === entry.mtime) {
@@ -95,8 +99,8 @@ export class WorkspaceIndex {
 
   updateFile(uri: vscode.Uri, text: string): void {
     const index = buildIndex(text);
-    const prev = this.files.get(uri.toString());
-    this.files.set(uri.toString(), { uri, index, mtime: prev?.mtime ?? 0 });
+    // 编辑器里的内容和磁盘上的一致性未知，mtime 记 0，等文件关闭后再从磁盘校准
+    this.files.set(uri.toString(), { uri, index, mtime: 0 });
     this.feedTypeIndex(index, uri.fsPath);
   }
 
