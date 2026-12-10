@@ -123,22 +123,6 @@ export function lint(program: WsvProgram): WsvDiagnostic[] {
   all.push(...program.items);
   visit(all, out);
 
-  // 类未声明基础类
-  for (const item of all) {
-    if (item.kind !== 'class') {
-      continue;
-    }
-    const attrs = item.attrs?.attributes ?? [];
-    if (!attrs.some((a) => a.name === '基础类' || a.name === 'base_class')) {
-      out.push({
-        message: '该类未指定基础类',
-        range: item.nameRange ?? item.range,
-        severity: 'info',
-        code: 'no-base-class',
-      });
-    }
-  }
-
   return out;
 }
 
