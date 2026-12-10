@@ -1,0 +1,325 @@
+{
+  "name": "volcano-wsv",
+  "displayName": "火山 WSV 语言支持",
+  "description": "火山软件开发平台 .wsv 源码解析与语言服务：语法高亮、大纲视图、跳转定义、悬停提示、查找引用、重命名、语义折叠、格式化、语法诊断、AST 导出",
+  "version": "0.1.0",
+  "publisher": "qinzinwa",
+  "author": "qinzinwa",
+  "company": "广州翊柯信息技术有限公司",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qinzinwa/wsv_Plugin.git"
+  },
+  "bugs": {
+    "url": "https://github.com/qinzinwa/wsv_Plugin/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Formatters",
+    "Linters"
+  ],
+  "keywords": [
+    "volcano",
+    "wsv",
+    "火山"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onLanguage:wsv",
+    "onLanguage:volcano-project"
+  ],
+  "main": "./dist/extension.js",
+  "icon": "icon.png",
+  "contributes": {
+    "configurationDefaults": {
+      "[wsv]": {
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true,
+        "editor.autoIndent": "full",
+        "editor.detectIndentation": false
+      }
+    },
+    "languages": [
+      {
+        "id": "wsv",
+        "aliases": [
+          "火山",
+          "Volcano",
+          "wsv"
+        ],
+        "extensions": [
+          ".wsv"
+        ],
+        "icon": {
+          "light": "icons/wsv.svg",
+          "dark": "icons/wsv.svg"
+        },
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "volcano-project",
+        "aliases": [
+          "火山工程",
+          "Volcano Project"
+        ],
+        "extensions": [
+          ".vprj",
+          ".vsln",
+          ".vgrp"
+        ],
+        "icon": {
+          "light": "icons/project.svg",
+          "dark": "icons/project.svg"
+        },
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "wsv",
+        "scopeName": "source.wsv",
+        "path": "./syntaxes/wsv.tmLanguage.json"
+      },
+      {
+        "language": "volcano-project",
+        "scopeName": "source.volcano-project",
+        "path": "./syntaxes/project.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "wsv.exportAst",
+        "title": "火山: 导出当前文件 AST (JSON)",
+        "category": "火山"
+      },
+      {
+        "command": "wsv.copyAst",
+        "title": "火山: 复制当前文件 AST (JSON) 到剪贴板",
+        "category": "火山"
+      },
+      {
+        "command": "wsv.showOutline",
+        "title": "火山: 显示当前文件结构大纲",
+        "category": "火山"
+      },
+      {
+        "command": "wsv.revealPackage",
+        "title": "火山: 显示包与类信息",
+        "category": "火山"
+      },
+      {
+        "command": "wsv.openSettings",
+        "title": "火山: 打开设置",
+        "category": "火山"
+      },
+      {
+        "command": "wsv.showStructure",
+        "title": "火山: 以表格方式预览源码结构",
+        "category": "火山"
+      },
+      {
+        "command": "wsv.newFile",
+        "title": "火山: 新建 WSV 文件",
+        "category": "火山"
+      },
+      {
+        "command": "wsv.newProject",
+        "title": "火山: 新建火山工程（.vprj + main.wsv）",
+        "category": "火山"
+      },
+      {
+        "command": "wsv.showProjectStructure",
+        "title": "火山: 显示工程文件结构",
+        "category": "火山"
+      },
+      {
+        "command": "wsv.openProjectFiles",
+        "title": "火山: 打开工程中的源程序文件",
+        "category": "火山"
+      },
+      {
+        "command": "wsv.showVolcanoTable",
+        "title": "火山: 以火山类表查看结构",
+        "category": "火山"
+      },
+      {
+        "command": "wsv.convertLine",
+        "title": "火山: 换算火山行号与源码行号",
+        "category": "火山"
+      },
+      {
+        "command": "wsv.showLineMap",
+        "title": "火山: 打开行号对照表（火山行号 ↔ 源码行号）",
+        "category": "火山"
+      },
+      {
+        "command": "wsv.copyLineMap",
+        "title": "火山: 复制行号对照表",
+        "category": "火山"
+      },
+      {
+        "command": "wsv.setupAgentsGuide",
+        "title": "火山: 检查并补充 AGENTS.md 火山提示",
+        "category": "火山"
+      },
+      {
+        "command": "wsv.checkUpdate",
+        "title": "火山: 检查扩展更新",
+        "category": "火山"
+      },
+      {
+        "command": "wsv.setVolcanoRoot",
+        "title": "火山: 设置火山安装目录",
+        "category": "火山"
+      },
+      {
+        "command": "wsv.rescanLibrary",
+        "title": "火山: 重新扫描系统类库",
+        "category": "火山"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "wsv.newFile",
+          "group": "navigation@1"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "wsv.showVolcanoTable",
+          "when": "editorLangId == wsv",
+          "group": "wsv@1"
+        },
+        {
+          "command": "wsv.showLineMap",
+          "when": "editorLangId == wsv",
+          "group": "wsv@2"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "wsv.openSettings",
+          "when": "editorLangId == wsv",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "wsv.openSettings",
+          "group": "1_modify"
+        }
+      ]
+    },
+    "snippets": [
+      {
+        "language": "wsv",
+        "path": "./snippets/wsv.json"
+      }
+    ],
+    "configuration": {
+      "title": "火山 WSV",
+      "properties": {
+        "wsv.trace.parsing": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages"
+          ],
+          "default": "off",
+          "description": "跟踪 WSV 解析过程，输出到输出面板。"
+        },
+        "wsv.diagnostics.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用 WSV 语法诊断。"
+        },
+        "wsv.completion.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用 WSV 关键字/成员补全。"
+        },
+        "wsv.format.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用 WSV 格式化（缩进规范化）。"
+        },
+        "wsv.hover.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用 WSV 悬停提示。"
+        },
+        "wsv.crossFile.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用跨文件符号索引（定义跳转与引用查找会搜索工作区内的其它 .wsv 文件）。"
+        },
+        "wsv.crossFile.maxFiles": {
+          "type": "number",
+          "default": 2000,
+          "description": "跨文件索引最多扫描的 .wsv 文件数量。"
+        },
+        "wsv.crossFileRename.enable": {
+          "type": "boolean",
+          "default": false,
+          "description": "允许重命名同时修改工作区其它 .wsv 文件中的同名引用（默认关闭）。"
+        },
+        "wsv.library.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用火山系统类库索引（补全与跳转到系统类 / 方法）。"
+        },
+        "wsv.autoIndent.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "按回车时自动把新行缩进到结构上正确的位置（按代码块层级与属性表续行计算）。"
+        },
+        "wsv.inlayHints.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "在成员名后显示内联类型提示（变量类型、方法返回值类型、类基础类、初始值）。"
+        },
+        "wsv.update.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用自动更新检查：每天联网读取仓库里的版本清单，发现新版本时提醒。首次启动时会询问。"
+        },
+        "wsv.agentsGuide.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "启动时检测项目根目录的 AGENTS.md，若缺少火山 .wsv 语法提示与避坑说明则询问是否补上（含行号换算 CLI 的用法）。"
+        },
+        "wsv.library.rootPath": {
+          "type": "string",
+          "default": "",
+          "description": "火山软件开发平台安装目录，例如 C:\\Program Files\\voldev24。用于扫描 plugins/*/classlib 下的系统与第三方模块。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "vscode:prepublish": "npm run build",
+    "cli": "npm run build && node dist/wsv-cli.mjs",
+    "manifest": "node scripts/make-manifest.mjs",
+    "package": "npm run build && vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.23.0",
+    "typescript": "^5.5.0",
+    "vitest": "^2.1.0"
+  }
+}

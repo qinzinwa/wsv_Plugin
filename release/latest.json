@@ -1,0 +1,7 @@
+{
+  "version": "0.1.0",
+  "publishedAt": "2026-12-10",
+  "changelog": "首个公开版本，功能范围见文末「开发历史」各节。全部功能已在 Cursor 中实测通过。\n\n### 新增\n\n- 火山类表按官方结构重做：拆成包表 / 类表 / 成员变量表 / 常量表 / 方法表 / 参数表 / 语句树，左侧为火山行号。\n- 行号对照表面板（`wsv.showLineMap`）：火山行号与源码行号左右两列对齐，输入框按行号或关键字实时过滤，点任意一行跳源码。\n- 状态栏实时显示当前行的「源码行号 · 火山行号」，点击打开对照表。\n- 换算命令改为一次输入多个行号（空格 / 逗号分隔）并自动判断方向，不再先选方向再输入。\n\n### 变更\n\n- 版本号重置为 0.1.0。\n- 许可证由 MIT 改为 Business Source License 1.1（自定义版）：变更日期 2029-01-01 自动转为 EUPL-1.2；\n  变更日期前仅限非商业用途，禁止用于与许可方构成竞争的商业活动。\n  变更日期取值依据：BSL 1.1 要求 Change Date 不晚于首次公开发布后第 4 周年，官方模板默认发布后 3 年，\n  本项目取 2029-01-01（EUPL-1.2 与 GPLv2+ 兼容，满足 Change License 的硬性要求）。\n- 署名区分：开发者 qinzinwa，公司 广州翊柯信息技术有限公司。\n\n- 自动更新检查：首次启动询问是否启用，每天联网读取仓库里的 `release/latest.json`，发现新版本弹提醒，可直接下载安装或查看更新日志；新增命令 `wsv.checkUpdate` 与设置项 `wsv.update.enable`。\n- 一键安装脚本 `install.py`：默认克隆 / 更新仓库到 `~/.wsv/wsv_Plugin` 再安装扩展，Windows / macOS / Linux 通用。\n- 编辑器右键菜单精简为「火山类表」与「行号对照表」两项，其余命令仍可从命令面板使用。",
+  "downloadUrl": "https://raw.githubusercontent.com/qinzinwa/wsv_Plugin/main/release/volcano-wsv-0.1.0.vsix",
+  "releaseUrl": "https://github.com/qinzinwa/wsv_Plugin/releases"
+}

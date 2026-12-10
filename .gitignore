@@ -1,0 +1,23 @@
+node_modules/
+dist/
+out/
+*.vsix
+!release/*.vsix
+.vscode-test/
+preview.png
+
+# 构建产物与本地调试脚本
+scripts/.debug.mjs
+scripts/.check.mjs
+scripts/.fmt-check.mjs
+scripts/.wsv-line-map.mjs
+scripts/.vol-preview.mjs
+scripts/.vol-check.mjs
+scripts/check.ts
+scripts/fmt-check.ts
+scripts/wsv-line-map.ts
+preview.html
+
+# 本地测试实例
+.tmp-cursor/
+.ruff_cache/

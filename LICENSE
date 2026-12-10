@@ -1,0 +1,96 @@
+Business Source License 1.1 (Custom Edition)
+
+Licensor:   广州翊柯信息技术有限公司
+Software:   火山 WSV 语言支持 (volcano-wsv) VS Code / Cursor 扩展
+Change Date: 2029-01-01
+Change License: EUPL-1.2 (European Union Public License 1.2)
+
+------------------------------------------------------------------------
+
+Terms
+
+1. Definitions
+
+   "Licensor" means 广州翊柯信息技术有限公司.
+   "Licensee" means the individual or legal entity exercising rights under this License.
+   "Software" means the 火山 WSV 语言支持 extension, including its source code,
+   compiled artifacts, documentation, and related materials.
+   "Additional Use Grant" means the permission granted in Section 2.
+   "Change Date" means 2029-01-01, after which this License converts to the
+   Change License.
+   "Change License" means the European Union Public License 1.2 (EUPL-1.2).
+
+2. Additional Use Grant
+
+   Until the Change Date, Licensor grants Licensee a non-exclusive,
+   non-transferable license to use the Software for Non-Commercial Use only.
+
+   "Non-Commercial Use" means use that is not primarily intended for or directed
+   toward any commercial advantage or monetary compensation.
+
+   The following activities are NOT permitted without a separate written
+   commercial license from Licensor:
+
+   (a) any use of the Software, or of any derivative of it, that is primarily
+       intended for commercial advantage or monetary compensation;
+
+   (b) any use of the Software, or of any derivative of it, in a product or
+       service that competes with Licensor's products or services, including
+       but not limited to commercial language-support tooling, IDE plugins, or
+       SDK components targeting the 火山软件开发平台 ecosystem;
+
+   (c) selling, sublicensing, or distributing the Software, or any derivative
+       of it, for a fee or as part of a paid offering;
+
+   (d) removing or obscuring Licensor's copyright, attribution, or license
+       notices from the Software.
+
+3. Change License
+
+   On the Change Date, this License automatically converts to the Change
+   License (EUPL-1.2), which is the European Union Public License 1.2 as
+   published by the European Commission. The full text of the Change License
+   is available at: https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+
+   From the Change Date onward, the Software is governed by the Change License
+   and the Additional Use Grant in Section 2 ceases to apply. Any rights
+   previously granted under Section 2 that were exercised in compliance with
+   this License before the Change Date remain valid.
+
+4. Pre-Change Use
+
+   For all use of the Software before the Change Date, this License governs
+   and the Additional Use Grant applies. Licensor may, at any time before the
+   Change Date, relicense the Software under different terms.
+
+5. Termination
+
+   If Licensee violates this License, Licensor may terminate the license
+   granted herein upon written notice. Termination does not affect rights
+   accrued prior to termination.
+
+6. Disclaimer of Warranty
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   LICENSOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN
+   AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+7. Limitation of Liability
+
+   TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL THE
+   LICENSOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+   EXEMPLARY, OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE USE OF THE SOFTWARE.
+
+------------------------------------------------------------------------
+
+Notice
+
+Commercial use (including use that competes with Licensor) requires a separate
+written agreement with 广州翊柯信息技术有限公司.
+
+Copyright (c) 2026 广州翊柯信息技术有限公司
+Author / maintainer: qinzinwa
+

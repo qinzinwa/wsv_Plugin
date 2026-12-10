@@ -1,0 +1,18 @@
+doc_format_version = 1
+project_identifier = wutao.vproject.pc.win.1
+name = 示例模块
+author = 某人
+version = 3
+explain = 这是一个示例模块
+dependence = *\sys\base
+
+file
+{
+    filter = 火山/视窗
+    name = 类_示例.wsv
+}
+
+file
+{
+    name = 类_其它.wsv
+}

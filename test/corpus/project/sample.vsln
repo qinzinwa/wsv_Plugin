@@ -1,0 +1,39 @@
+doc_format_version = 1
+name = samples
+property.settings.active_project_name = 示例工程
+
+root_filter
+{
+    child_filter
+    {
+        filter1
+        {
+            build_order = 0
+            project_file_name = "samples\\tab_demo\\tab_demo.vprj"
+            projects_dependent
+            type = project
+        }
+
+        filter2
+        {
+            child_filter
+            {
+                filter1
+                {
+                    build_order = 0
+                    project_file_name = "samples\\mini_blink\\mini_blink.vprj"
+                    projects_dependent
+                    type = project
+                }
+
+                num_child_filters = 1
+            }
+
+            name = 浏览器
+        }
+
+        num_child_filters = 2
+    }
+
+    name = root
+}

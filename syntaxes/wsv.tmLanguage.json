@@ -1,0 +1,296 @@
+{
+  "name": "WSV",
+  "scopeName": "source.wsv",
+  "fileTypes": ["wsv"],
+  "firstLineMatch": "^\\s*<\\s*(?:火山程序|volprg)",
+  "patterns": [
+    { "include": "#comment-line" },
+    { "include": "#document-header" },
+    { "include": "#package-declaration" },
+    { "include": "#class-declaration" },
+    { "include": "#method-declaration" },
+    { "include": "#param-declaration" },
+    { "include": "#const-declaration" },
+    { "include": "#var-declaration" },
+    { "include": "#attribute-table-at-line-start" },
+    { "include": "#member-keyword" },
+    { "include": "#statement-keyword" },
+    { "include": "#value-boolean" },
+    { "include": "#value-string" },
+    { "include": "#value-char" },
+    { "include": "#statement-number" },
+    { "include": "#comparison-operator" },
+    { "include": "#assignment-operator" },
+    { "include": "#punctuation-parens" },
+    { "include": "#punctuation-braces" }
+  ],
+  "repository": {
+    "comment-line": {
+      "match": "^([ \\t]*)(#.*|//.*)$",
+      "captures": {
+        "1": { "name": "punctuation.whitespace.leading.wsv" },
+        "2": { "name": "comment.line.wsv" }
+      }
+    },
+
+    "document-header": {
+      "begin": "^[ \\t]*(<)(?=[ \\t]*(?:火山程序|volprg)(?:[/ \\t]|$))",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.tag.begin.wsv" }
+      },
+      "end": "/?>",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.tag.end.wsv" }
+      },
+      "name": "meta.tag.wsv",
+      "patterns": [
+        { "include": "#header-tag-name" },
+        { "include": "#attribute-table-body" }
+      ]
+    },
+
+    "header-tag-name": {
+      "match": "(火山程序|volprg)(?:(/)([\\p{L}\\p{N}_]+))?",
+      "captures": {
+        "1": { "name": "entity.name.tag.wsv" },
+        "2": { "name": "punctuation.separator.wsv" },
+        "3": { "name": "entity.name.tag.wsv" }
+      }
+    },
+
+    "package-declaration": {
+      "begin": "^[ \\t]*(包|package)[ \\t]+(\"(?:[^\"\\\\]|\\\\.)*\"|[\\p{L}_][\\p{L}\\p{N}_.-]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_.-]*)*)",
+      "beginCaptures": {
+        "1": { "name": "storage.type.wsv" },
+        "2": { "name": "entity.name.namespace.wsv" }
+      },
+      "end": "(?=$)",
+      "patterns": [{ "include": "#attribute-table" }]
+    },
+
+    "class-declaration": {
+      "begin": "^[ \\t]*(类|class)[ \\t]+(\"(?:[^\"\\\\]|\\\\.)*\"|[\\p{L}_][\\p{L}\\p{N}_.-]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_.-]*)*)",
+      "beginCaptures": {
+        "1": { "name": "storage.type.wsv" },
+        "2": { "name": "entity.name.type.wsv" }
+      },
+      "end": "(?=$)",
+      "patterns": [{ "include": "#attribute-table" }]
+    },
+
+    "method-declaration": {
+      "begin": "^[ \\t]*(方法|method)[ \\t]+(\"(?:[^\"\\\\]|\\\\.)*\"|[\\p{L}_][\\p{L}\\p{N}_.-]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_.-]*)*)",
+      "beginCaptures": {
+        "1": { "name": "storage.type.wsv" },
+        "2": { "name": "entity.name.function.wsv" }
+      },
+      "end": "(?=$)",
+      "patterns": [{ "include": "#attribute-table" }]
+    },
+
+    "param-declaration": {
+      "begin": "^[ \\t]*(参数|param)[ \\t]+(\"(?:[^\"\\\\]|\\\\.)*\"|[\\p{L}_][\\p{L}\\p{N}_.-]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_.-]*)*)",
+      "beginCaptures": {
+        "1": { "name": "storage.type.wsv" },
+        "2": { "name": "variable.other.wsv" }
+      },
+      "end": "(?=$)",
+      "patterns": [{ "include": "#attribute-table" }]
+    },
+
+    "const-declaration": {
+      "begin": "^[ \\t]*(常量|const)[ \\t]+(\"(?:[^\"\\\\]|\\\\.)*\"|[\\p{L}_][\\p{L}\\p{N}_.-]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_.-]*)*)",
+      "beginCaptures": {
+        "1": { "name": "storage.type.wsv" },
+        "2": { "name": "variable.other.wsv" }
+      },
+      "end": "(?=$)",
+      "patterns": [{ "include": "#attribute-table" }]
+    },
+
+    "var-declaration": {
+      "begin": "^[ \\t]*(变量|var)[ \\t]+(\"(?:[^\"\\\\]|\\\\.)*\"|[\\p{L}_][\\p{L}\\p{N}_.-]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_.-]*)*)",
+      "beginCaptures": {
+        "1": { "name": "storage.type.wsv" },
+        "2": { "name": "variable.other.wsv" }
+      },
+      "end": "(?=$)",
+      "patterns": [{ "include": "#attribute-table" }]
+    },
+
+    "member-keyword": {
+      "match": "(?<![\\p{L}\\p{N}_])(包|类|方法|参数|常量|变量|package|class|method|param|const|var)(?![\\p{L}\\p{N}_])",
+      "name": "storage.type.wsv"
+    },
+
+    "statement-keyword": {
+      "match": "(?<![\\p{L}\\p{N}_])(如果|否则|循环|跳出循环|继续循环|返回|保留|互换|终止|空)(?![\\p{L}\\p{N}_])",
+      "name": "keyword.control.wsv"
+    },
+
+    "attribute-table": {
+      "begin": "<",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.attribute-table.begin.wsv" }
+      },
+      "end": ">",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.attribute-table.end.wsv" }
+      },
+      "name": "meta.attribute.wsv",
+      "patterns": [{ "include": "#attribute-table-body" }]
+    },
+
+    "attribute-table-at-line-start": {
+      "begin": "^[ \\t]*(<)(?![=])",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.attribute-table.begin.wsv" }
+      },
+      "end": ">",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.attribute-table.end.wsv" }
+      },
+      "name": "meta.attribute.wsv",
+      "patterns": [{ "include": "#attribute-table-body" }]
+    },
+
+    "attribute-table-body": {
+      "patterns": [
+        { "include": "#attribute-assignment-array" },
+        { "include": "#attribute-assignment" },
+        { "include": "#attribute-name" }
+      ]
+    },
+
+    "attribute-name": {
+      "match": "(?:\"(?:[^\"\\\\]|\\\\.)*\"|@[\\p{L}_][\\p{L}\\p{N}_.-]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_.-]*)*|[\\p{L}_][\\p{L}\\p{N}_.-]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_.-]*)*)",
+      "name": "entity.name.tag.wsv"
+    },
+
+    "attribute-assignment": {
+      "match": "(=)[ \\t]*(?:(\"(?:[^\"\\\\]|\\\\.)*\")|('(?:[^'\\\\]|\\\\.)*')|([+-]?(?:0[xX][0-9a-fA-F]+|\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?))|(真|假|true|false)|(@)(?:(\"(?:[^\"\\\\]|\\\\.)*\")|([\\p{L}_][\\p{L}\\p{N}_.-]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_.-]*)*))|([\\p{L}_][\\p{L}\\p{N}_.-]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_.-]*)*))",
+      "captures": {
+        "1": { "name": "keyword.operator.assignment.wsv" },
+        "2": { "name": "string.quoted.double.wsv" },
+        "3": { "name": "string.quoted.single.wsv" },
+        "4": { "name": "constant.numeric.wsv" },
+        "5": { "name": "constant.language.boolean.wsv" },
+        "6": { "name": "punctuation.definition.reference.wsv" },
+        "7": { "name": "string.quoted.double.wsv" },
+        "8": { "name": "variable.other.reference.wsv" },
+        "9": { "name": "support.type.wsv" }
+      }
+    },
+
+    "attribute-assignment-array": {
+      "begin": "(=)([ \\t]*)(\\{)",
+      "beginCaptures": {
+        "1": { "name": "keyword.operator.assignment.wsv" },
+        "3": { "name": "punctuation.section.braces.wsv" }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": { "name": "punctuation.section.braces.wsv" }
+      },
+      "patterns": [{ "include": "#array-element" }]
+    },
+
+    "array-element": {
+      "patterns": [
+        { "include": "#value-string" },
+        { "include": "#value-char" },
+        { "include": "#value-number" },
+        { "include": "#value-boolean" },
+        { "include": "#value-reference" },
+        { "include": "#array-nested" },
+        { "include": "#value-name" },
+        { "include": "#array-separator" }
+      ]
+    },
+
+    "array-nested": {
+      "begin": "\\{",
+      "beginCaptures": {
+        "0": { "name": "punctuation.section.braces.wsv" }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": { "name": "punctuation.section.braces.wsv" }
+      },
+      "patterns": [{ "include": "#array-element" }]
+    },
+
+    "array-separator": {
+      "match": ",",
+      "name": "punctuation.separator.wsv"
+    },
+
+    "value-string": {
+      "begin": "\"",
+      "end": "\"",
+      "name": "string.quoted.double.wsv",
+      "patterns": [{ "include": "#escape-sequence" }]
+    },
+
+    "value-char": {
+      "begin": "'",
+      "end": "'",
+      "name": "string.quoted.single.wsv",
+      "patterns": [{ "include": "#escape-sequence" }]
+    },
+
+    "value-number": {
+      "match": "[+-]?(?:0[xX][0-9a-fA-F]+|\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)",
+      "name": "constant.numeric.wsv"
+    },
+
+    "value-boolean": {
+      "match": "(?<![\\p{L}\\p{N}_])(真|假|true|false)(?![\\p{L}\\p{N}_])",
+      "name": "constant.language.boolean.wsv"
+    },
+
+    "value-reference": {
+      "match": "(@)(?:(\"(?:[^\"\\\\]|\\\\.)*\")|([\\p{L}_][\\p{L}\\p{N}_.-]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_.-]*)*))",
+      "captures": {
+        "1": { "name": "punctuation.definition.reference.wsv" },
+        "2": { "name": "string.quoted.double.wsv" },
+        "3": { "name": "variable.other.reference.wsv" }
+      }
+    },
+
+    "value-name": {
+      "match": "[\\p{L}_][\\p{L}\\p{N}_.-]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_.-]*)*",
+      "name": "support.type.wsv"
+    },
+
+    "escape-sequence": {
+      "match": "\\\\(?:[nrt0\\\\\"']|x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4})",
+      "name": "constant.character.escape.wsv"
+    },
+
+    "statement-number": {
+      "match": "(?<![\\p{L}\\p{N}_])(?:0[xX][0-9a-fA-F]+|\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)",
+      "name": "constant.numeric.wsv"
+    },
+
+    "comparison-operator": {
+      "match": "==|!=|<=|>=|<|>",
+      "name": "keyword.operator.comparison.wsv"
+    },
+
+    "assignment-operator": {
+      "match": "=(?!=)",
+      "name": "keyword.operator.assignment.wsv"
+    },
+
+    "punctuation-parens": {
+      "match": "[()]",
+      "name": "punctuation.section.parens.wsv"
+    },
+
+    "punctuation-braces": {
+      "match": "[{}]",
+      "name": "punctuation.section.braces.wsv"
+    }
+  }
+}

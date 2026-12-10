@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>火山 WSV 语言支持 — 开源的 .wsv 语言服务</title>
+<meta name="description" content="开源的火山软件开发平台 .wsv 语言服务：VS Code / Cursor 下的解析、诊断、跳转、折叠、补全，按官方结构还原火山类表，火山行号与源码行号双向换算，供 AI 直接调用。" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23e8622c'/%3E%3Crect x='8' y='8' width='7' height='7' fill='%23fff'/%3E%3Crect x='18' y='8' width='6' height='6' fill='%23fff' opacity='.55'/%3E%3Crect x='8' y='18' width='7' height='6' fill='%23fff' opacity='.55'/%3E%3Crect x='18' y='17' width='6' height='7' fill='%23fff'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/style.css" />
+<meta name="keywords" content="火山软件开发平台,wsv,WSV,火山语言,VS Code 插件,Cursor 插件,火山类表,火山行号,源码行号,开源语言服务,.wsv" />
+<meta name="author" content="广州翊柯信息技术有限公司" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="theme-color" content="#e8622c" />
+<link rel="canonical" href="https://qinzinwa.github.io/wsv_Plugin/" />
+
+<!-- Open Graph -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="火山 WSV 语言支持" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:url" content="https://qinzinwa.github.io/wsv_Plugin/" />
+<meta property="og:title" content="火山 WSV 语言支持 — 开源的 .wsv 语言服务（VS Code / Cursor）" />
+<meta property="og:description" content="火山软件开发平台 .wsv 的开源语言服务：解析、诊断、跳转、折叠、补全，按官方分组还原火山类表，火山行号与源码行号双向换算，供 AI 直接调用。" />
+<meta property="og:image" content="https://raw.githubusercontent.com/qinzinwa/wsv_Plugin/main/docs/screenshot-volcano-table.png" />
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="火山 WSV 语言支持 — 开源的 .wsv 语言服务" />
+<meta name="twitter:description" content="VS Code / Cursor 下的 .wsv 语言服务：解析、诊断、跳转、折叠、补全，火山类表按官方分组还原，火山行号与源码行号一一对应。" />
+<meta name="twitter:image" content="https://raw.githubusercontent.com/qinzinwa/wsv_Plugin/main/docs/screenshot-volcano-table.png" />
+
+<!-- 结构化数据 -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "火山 WSV 语言支持",
+  "alternateName": "volcano-wsv",
+  "description": "火山软件开发平台 .wsv 的开源语言服务：解析、诊断、跳转、折叠、补全与内联提示，火山类表按官方分组还原，火山行号与源码行号双向换算。",
+  "url": "https://qinzinwa.github.io/wsv_Plugin/",
+  "installUrl": "https://qinzinwa.github.io/wsv_Plugin/#install",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Windows, macOS, Linux",
+  "programmingLanguage": "Volcano",
+  "softwareVersion": "0.1.0",
+  "license": "https://github.com/qinzinwa/wsv_Plugin/blob/main/LICENSE",
+  "image": "https://raw.githubusercontent.com/qinzinwa/wsv_Plugin/main/docs/screenshot-volcano-table.png",
+  "author": {
+    "@type": "Organization",
+    "name": "广州翊柯信息技术有限公司"
+  },
+  "codeRepository": "https://github.com/qinzinwa/wsv_Plugin",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "wsv_Plugin",
+  "description": "火山软件开发平台 .wsv 的 VS Code / Cursor 语言支持扩展与安装脚本。",
+  "codeRepository": "https://github.com/qinzinwa/wsv_Plugin",
+  "programmingLanguage": "TypeScript",
+  "license": "https://github.com/qinzinwa/wsv_Plugin/blob/main/LICENSE",
+  "author": { "@type": "Organization", "name": "广州翊柯信息技术有限公司" }
+}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#top">
+      <svg class="mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+        <rect x="1.2" y="1.2" width="29.6" height="29.6" rx="6" fill="#fff" stroke="#101215" stroke-width="1.6"/>
+        <path d="M9.6 4.8v22.4" stroke="#e5e7e3" stroke-width="1.4"/>
+        <path d="M5.4 9h2.4M5.4 16h2.4M5.4 23h2.4" stroke="#e8622c" stroke-width="1.6" stroke-linecap="round"/>
+        <rect x="13.2" y="7.4" width="5" height="5" fill="#101215"/>
+        <rect x="21.2" y="7.4" width="5" height="5" fill="#dcdeda"/>
+        <rect x="13.2" y="15.4" width="5" height="5" fill="#dcdeda"/>
+        <rect x="21.2" y="15.4" width="5" height="5" fill="#e8622c"/>
+      </svg>
+      <span class="brand-name">火山 WSV 语言支持</span>
+      <span class="brand-tag">开源</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#table">类表</a>
+      <a href="#editing">源码</a>
+      <a href="#ai">AI 行号</a>
+      <a href="#oss">开源</a>
+      <a href="#install">安装</a>
+      <a href="#license">许可</a>
+    </nav>
+    <a class="gh-btn" href="https://github.com/qinzinwa/wsv_Plugin" target="_blank" rel="noreferrer">
+      
+<svg class="ghicon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+      <span>GitHub</span>
+    </a>
+    <button class="burger" id="burger" aria-label="菜单" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<main id="top">
+  <section class="hero">
+  <div class="hero-in">
+    <div class="hero-copy">
+      <p class="hero-kicker">开源 · VS Code / Cursor · v0.1.0</p>
+      <h1>火山 <code>.wsv</code><br />在 VS Code 里写</h1>
+      <p class="lede">解析、诊断、跳转、折叠、补全；火山类表按官方分组还原，火山行号与源码行号一一对应，AI 拿到火山行号也能自己找源码。</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#install">装上就能用</a>
+        <a class="btn" href="https://github.com/qinzinwa/wsv_Plugin" target="_blank" rel="noreferrer">GitHub 源码</a>
+      </div>
+    </div>
+    <div class="ide ide-hero">
+      <div class="ide-bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <div class="ide-tabs"><span class="itab is-on">火山类表: main.wsv</span><span class="itab">行号对照: main.wsv</span></div>
+      </div>
+      <div class="ide-main">
+        <div class="actbar" aria-hidden="true">
+          <svg viewBox="0 0 16 16"><path d="M4 2h5l3 3v9H4z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M9 2v3h3" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+          <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M10.2 10.2 14 14" stroke="currentColor" stroke-width="1.2"/></svg>
+          <svg viewBox="0 0 16 16"><circle cx="4.5" cy="4" r="2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="4.5" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4.5 6v4" stroke="currentColor" stroke-width="1.2"/><path d="M8 4h5M8 12h5" stroke="currentColor" stroke-width="1.2"/></svg>
+          <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 1.6v2M8 12.4v2M1.6 8h2M12.4 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M12.4 3.6 11 5M5 11l-1.4 1.4" stroke="currentColor" stroke-width="1.2"/></svg>
+        </div>
+        <div class="ide-pane">
+          <div class="vt-label">火山类表 · main.wsv</div>
+          <table class="vt vt-card">
+            <thead><tr><th class="no"></th><th>名称</th><th>类型 / 说明</th><th>属性</th></tr></thead>
+            <tbody>
+              <tr><td class="no">1</td><td class="name">火山.程序</td><td class="type">包</td><td class="attr">@视窗.附加编译参数</td></tr>
+              <tr><td class="no">2</td><td class="name">启动类</td><td class="type">窗口程序类 ✔</td><td class="attr">公开</td></tr>
+              <tr><td class="no">3</td><td class="name">主窗口对象</td><td class="type">主窗口类</td><td class="attr">变量</td></tr>
+              <tr><td class="no">4</td><td class="name">启动方法</td><td class="type">整数</td><td class="attr">普通 · 公开</td></tr>
+              <tr><td class="no">5</td><td class="name">创建主窗口</td><td class="type">整数</td><td class="attr">语句</td></tr>
+              <tr><td class="no">6</td><td class="name">设置窗口边框</td><td class="type">—</td><td class="attr">语句</td></tr>
+              <tr><td class="no">7</td><td class="name">随意移动 = 真</td><td class="type">—</td><td class="attr">语句</td></tr>
+              <tr><td class="no">8</td><td class="name">返回 (1)</td><td class="type">—</td><td class="attr">语句</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="ide-status"><span>WSV v0.1.0</span><span>行 12 · 火山 5</span><span>UTF-8</span><span>Ln 21, Col 5</span></div>
+    </div>
+  </div>
+</section>
+<section class="feature-band">
+  <div class="feature-band-in">
+    <div class="fb-item"><h3>行号换算</h3><p>火山行号 ↔ 源码行号双向对应</p></div>
+    <div class="fb-item"><h3>官方分组类表</h3><p>包 / 类 / 变量 / 方法 / 语句树逐列对齐</p></div>
+    <div class="fb-item"><h3>纯标准库安装</h3><p>一条命令拉取即用，自动跟随系统代理</p></div>
+    <div class="fb-item"><h3>完全开源</h3><p>解析器、脚本与官网全部公开</p></div>
+  </div>
+</section>
+<section class="sec" id="why">
+  <div class="sec-head"><span class="no">01</span><h2>三个绕不开的现实</h2></div>
+  <div class="sec-body">
+    <div class="grid3">
+      <article>
+        <h3>火山行号不是源码行号</h3>
+        <p>火山 IDE 的类表把包、类、成员变量、常量、方法、参数，以及方法里的每条语句各占一行，编号连续重排。照着官方截图报行号，AI 十有八九找错位置。</p>
+      </article>
+      <article>
+        <h3>类表是火山开发者的入口</h3>
+        <p>看一个类，习惯从类表进：成员、属性表、语句树一次看全。编辑器里只有一棵文本树，结构得自己从代码里读。</p>
+      </article>
+      <article>
+        <h3>AI 需要能自己定位</h3>
+        <p>行号换算做成命令行工具，一次调用就能拿到「火山行 12 → 源码第 21 行」以及那一行的代码，输出以省 token 为第一原则。</p>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="sec alt" id="table">
+  <div class="sec-head"><span class="no">02</span><h2>类表按官方分组还原</h2></div>
+  <div class="sec-body">
+    <div class="two-col">
+      <div class="prose">
+        <p>包表、类表、成员变量表、常量表、方法表、参数表、语句树，表头与官方逐列一致。类别属性（接收事件、属性读、属性写、定义事件）只出现在「类别」列，不在属性名列里重复。</p>
+        <p>左侧数字是火山行号，点任意一行直接跳到源码对应位置。行号分配与表格显示同源，不会出现表里写 12、源码却在第 18 行的情况。</p>
+        <ul class="checks">
+          <li>属性子行不占号，与官方一致</li>
+          <li>点击行号跳源码，方法体语句也能定位</li>
+          <li>选「稍后」可以忽略某个版本，之后再更新</li>
+        </ul>
+      </div>
+      <div class="lm-wrap">
+        <div class="vt-label">行号对照</div>
+        <table class="lm">
+          <thead><tr><th class="no">火山</th><th class="no">源码</th><th>内容</th></tr></thead>
+          <tbody>
+            <tr><td class="no">2</td><td class="no">5</td><td><span class="k">类</span> 启动类 <span class="hint">: 窗口程序类</span></td></tr>
+            <tr><td class="no">3</td><td class="no">7</td><td><span class="k">变量</span> 主窗口对象 <span class="hint">: 主窗口类</span></td></tr>
+            <tr><td class="no">4</td><td class="no">9</td><td><span class="k">方法</span> 启动方法 <span class="hint">→ 整数</span></td></tr>
+            <tr><td class="no">5</td><td class="no">11</td><td><span class="cmt">// 边框和系统控制钮要在创建前设置</span></td></tr>
+            <tr><td class="no">10</td><td class="no">16</td><td>主窗口对象.创建主窗口 ()</td></tr>
+            <tr><td class="no">11</td><td class="no">17</td><td>返回 (1)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec" id="editing">
+  <div class="sec-head"><span class="no">03</span><h2>它是懂 .wsv 的，不是文本高亮</h2></div>
+  <div class="sec-body">
+    <div class="story">
+      <div class="story-stage">
+        <div class="ed">
+          <div class="ed-bar"><span class="ed-file">main.wsv</span></div>
+          <div class="ed-body">
+            <div class="ed-line" data-step="1"><span class="ln">1</span><span class="c"><span class="k">&lt;火山程序</span> <span class="a">类型</span> = <span class="s">"通常"</span> <span class="a">版本</span> = <span class="n">1</span> /></span></div>
+            <div class="ed-line" data-step="1"><span class="ln">3</span><span class="c"><span class="fold">▾</span><span class="k">包</span> 火山.程序 <span class="a">&lt;@视窗.附加编译参数</span> = <span class="s">"cpp: /source-charset:gbk"</span>&gt;</span></div>
+            <div class="ed-line" data-step="1"><span class="ln">5</span><span class="c"><span class="fold">▾</span><span class="k">类</span> 启动类 <span class="hint">: 窗口程序类</span> <span class="a">&lt;公开 基础类</span> = <span class="t">窗口程序类</span>&gt;</span></div>
+            <div class="ed-line" data-step="2"><span class="ln">7</span><span class="c">    <span class="k">变量</span> 主窗口对象 <span class="hint">: 主窗口类</span> <span class="a">&lt;类型</span> = <span class="t">主窗口类</span>&gt;</span></div>
+            <div class="ed-line" data-step="3"><span class="ln">9</span><span class="c">    <span class="fold">▾</span><span class="k">方法</span> 启动方法 <span class="hint">→ 整数</span> <span class="a">&lt;公开 类型</span> = <span class="t">整数</span>&gt;</span></div>
+            <div class="ed-line" data-step="3"><span class="ln">11</span><span class="c">        <span class="cmt">// 边框和系统控制钮要在创建前设置</span></span></div>
+            <div class="ed-line" data-step="3"><span class="ln">12</span><span class="c">        主窗口对象.窗口边框 = <span class="t">窗口边框类型</span>.无边框</span></div>
+            <div class="ed-line" data-step="4"><span class="ln">14</span><span class="c">        <span class="cmt">// 去掉标题栏后，空白处按住左键才能拖动窗口</span></span></div>
+            <div class="ed-line" data-step="4"><span class="ln">15</span><span class="c">        主窗口对象.随意移动 = 真</span></div>
+            <div class="ed-line" data-step="4"><span class="ln">17</span><span class="c">        <span class="k">返回</span> (1)</span></div>
+          </div>
+          <div class="ide-status"><span>WSV v0.1.0</span><span>UTF-8</span><span>Ln 12, Col 5</span></div>
+        </div>
+        <p class="story-caption" id="storyCaption">滚动下方，看它在做什么</p>
+      </div>
+      <ol class="story-steps">
+        <li class="story-step" data-step="1">
+          <span class="story-no">01</span>
+          <h3>按火山语法真正解析过</h3>
+          <p>知道成员定义在哪、属性表跨几行、哪个块归哪个方法。折叠箭头落在块尾，不会把属性表吞进折叠区。</p>
+        </li>
+        <li class="story-step" data-step="2">
+          <span class="story-no">02</span>
+          <h3>内联类型提示</h3>
+          <p>变量类型、返回值类型、基础类、初始值，直接写在定义旁边，不用鼠标悬停去猜。</p>
+        </li>
+        <li class="story-step" data-step="3">
+          <span class="story-no">03</span>
+          <h3>语义折叠与自动缩进</h3>
+          <p>按回车自动缩进，属性表续行对齐到成员定义行；折叠按结构走，不受源文件脏缩进影响。</p>
+        </li>
+        <li class="story-step" data-step="4">
+          <span class="story-no">04</span>
+          <h3>签名帮助、悬停、快速修复、引用、重命名</h3>
+          <p>签名帮助告诉你这个方法要几个参数；重命名只在当前作用域内生效，不会误伤同名成员。</p>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+<section class="sec alt" id="ai">
+  <div class="sec-head"><span class="no">04</span><h2>给 AI 的行号换算</h2></div>
+  <div class="sec-body">
+    <p class="lead-wide">扩展自带命令行工具，默认只输出定位必需的最小信息，需要细节再逐级展开：</p>
+    <div class="code">
+      <div class="code-bar"><span class="code-title">行号换算</span><button class="copy" data-copy="node wsv-cli.mjs convert main.wsv 12">复制</button></div>
+      <pre><code><span class="c-cmd">node</span> &lt;扩展目录&gt;/dist/wsv-cli.mjs <span class="c-flag">convert</span> main.wsv <span class="c-num">12</span>
+<span class="c-cmd">node</span> &lt;扩展目录&gt;/dist/wsv-cli.mjs <span class="c-flag">line-map</span> main.wsv <span class="c-flag">--grep</span> 按钮
+<span class="c-cmd">node</span> &lt;扩展目录&gt;/dist/wsv-cli.mjs <span class="c-flag">line-map</span> main.wsv <span class="c-flag">--around</span> <span class="c-num">12</span> <span class="c-flag">--src</span></code></pre>
+    </div>
+    <div class="grid3 tight">
+      <div class="cell"><code>convert</code><p>单个行号换算并附上那一行的源码。</p></div>
+      <div class="cell"><code>--grep</code><p>按名称或代码内容过滤，只回相关行。</p></div>
+      <div class="cell"><code>--around</code><p>取火山行号附近若干行，配合 <code>--src</code> 看上下文。</p></div>
+    </div>
+    <p class="note">输出样例：<code>12→21 主窗口类 | 类 主窗口类 &lt;基础类 = 窗口&gt;</code></p>
+  </div>
+</section>
+<section class="sec" id="install">
+  <div class="sec-head"><span class="no">05</span><h2>一条命令装好</h2></div>
+  <div class="sec-body">
+    <p class="lead-wide">只要机器上有 Python 3。脚本从 GitHub 拉到临时目录的随机文件名下再运行，不落在工作目录里。</p>
+    <div class="install-grid">
+      <div class="install-card">
+        <div class="install-os">通用 · Windows / macOS / Linux</div>
+        <div class="code">
+          <div class="code-bar"><span class="code-title">下载到临时目录并运行</span><button class="copy" data-copy="python -c &quot;import urllib.request,tempfile,os,runpy;u='https://raw.githubusercontent.com/qinzinwa/wsv_Plugin/main/install.py';p=os.path.join(tempfile.gettempdir(),'wsv-install-'+os.urandom(4).hex()+'.py');open(p,'wb').write(urllib.request.urlopen(u).read());runpy.run_path(p,run_name='__main__')&quot;">复制</button></div>
+          <pre class="is-folded"><code>python -c "import urllib.request,tempfile,os,runpy;u='https://raw.githubusercontent.com/qinzinwa/wsv_Plugin/main/install.py';p=os.path.join(tempfile.gettempdir(),'wsv-install-'+os.urandom(4).hex()+'.py');open(p,'wb').write(urllib.request.urlopen(u).read());runpy.run_path(p,run_name='__main__')"</code></pre>
+          <button class="fold-toggle" type="button">展开完整命令</button>
+        </div>
+        <p class="note">脚本只写临时目录，随用随弃；PowerShell 里把外层引号换成单引号即可。</p>
+      </div>
+      <div class="install-card">
+        <div class="install-os">macOS / Linux · 终端</div>
+        <div class="code">
+          <div class="code-bar"><span class="code-title">mktemp 随机文件名</span><button class="copy" data-copy="curl -fsSL https://raw.githubusercontent.com/qinzinwa/wsv_Plugin/main/install.py -o &quot;$(mktemp -t wsv-install-XXXXXX.py)&quot; && python3 &quot;$(ls -t /tmp/wsv-install-*.py | head -1)&quot;">复制</button></div>
+          <pre class="is-folded"><code>curl -fsSL https://raw.githubusercontent.com/qinzinwa/wsv_Plugin/main/install.py -o "$(mktemp -t wsv-install-XXXXXX.py)" &amp;&amp; python3 "$(ls -t /tmp/wsv-install-*.py | head -1)"</code></pre>
+          <button class="fold-toggle" type="button">展开完整命令</button>
+        </div>
+      </div>
+      <div class="install-card">
+        <div class="install-os">已经下载好了</div>
+        <div class="code">
+          <div class="code-bar"><span class="code-title">终端</span><button class="copy" data-copy="python install.py">复制</button></div>
+          <pre><code>python install.py</code></pre>
+        </div>
+        <p class="note">仓库 <code>release/</code> 目录里也有打包好的 <code>volcano-wsv-0.1.0.vsix</code>，可在编辑器里 “Install from VSIX”。</p>
+      </div>
+    </div>
+    <ul class="install-facts">
+      <li><b>自动识别代理</b>Windows 读注册表、macOS 读 scutil、Linux 读 gsettings，并扫描常见本地代理端口</li>
+      <li><b>重装自动处理</b>编辑器拒收同版本覆盖时，脚本先卸载旧版本再装新的</li>
+      <li><b>零第三方依赖</b>纯标准库，不装任何包就能跑</li>
+    </ul>
+  </div>
+</section>
+<section class="sec alt" id="oss">
+  <div class="sec-head"><span class="no">06</span><h2>完全开源</h2></div>
+  <div class="sec-body">
+    <div class="two-col">
+      <div class="prose">
+        <p>仓库 <a href="https://github.com/qinzinwa/wsv_Plugin" target="_blank" rel="noreferrer">qinzinwa/wsv_Plugin</a> 完整公开：解析器、语义层、扩展本体、安装脚本与这个官网都在里面，MIT 之外没有藏私货。</p>
+        <p>想要自己维护一份、提个 PR、或者只拿去抄类表分组，都欢迎。改动请保持「纯标准库」和「零构建」这两条约束，别让安装脚本依赖第三方包。</p>
+        <ul class="checks">
+          <li><a href="https://github.com/qinzinwa/wsv_Plugin">仓库首页</a> —— 源码、README 与更新日志</li>
+          <li><a href="https://github.com/qinzinwa/wsv_Plugin/issues">Issues</a> —— 报错与需求</li>
+          <li><a href="https://github.com/qinzinwa/wsv_Plugin/blob/main/LICENSE">LICENSE</a> —— BSL 1.1 自定义版</li>
+        </ul>
+      </div>
+      <div class="ed" style="padding:22px 24px">
+        <div class="vt-label">提交与发布</div>
+        <div class="ed-body" style="padding:0">
+          <div class="ed-line"><span class="ln">1</span><span class="c"><span class="k">git clone</span> <span class="t">https://github.com/qinzinwa/wsv_Plugin.git</span></span></div>
+          <div class="ed-line"><span class="ln">2</span><span class="c"><span class="k">cd</span> wsv_Plugin &amp;&amp; <span class="k">npm install</span></span></div>
+          <div class="ed-line"><span class="ln">3</span><span class="c"><span class="k">npm run</span> build</span></div>
+          <div class="ed-line"><span class="ln">4</span><span class="c"><span class="k">npm run</span> package</span></div>
+          <div class="ed-line"><span class="ln">5</span><span class="c"><span class="k">npm run</span> manifest <span class="cmt">// 更新 release/latest.json</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec" id="license">
+  <div class="sec-head"><span class="no">07</span><h2>许可</h2></div>
+  <div class="sec-body">
+    <div class="lic-grid">
+      <div class="lic-card">
+        <span class="lic-k">现在</span>
+        <h3>仅限非商业用途</h3>
+        <p>学习、评估、内部研究随便用；不得用于以商业获利为目的的场景，也不得用于与许可方构成竞争的商业活动。</p>
+      </div>
+      <div class="lic-card">
+        <span class="lic-k">2029-01-01</span>
+        <h3>自动转为 EUPL-1.2</h3>
+        <p>变更日期一到，本许可自动转为欧洲公有许可 1.2，此后按开源协议使用。</p>
+      </div>
+      <div class="lic-card">
+        <span class="lic-k">商业授权</span>
+        <h3>需另行签署书面授权</h3>
+        <p>商业使用请与广州翊柯信息技术有限公司联系签署授权书。</p>
+      </div>
+    </div>
+    <p class="lic-foot">Business Source License 1.1（自定义版）· <a href="https://github.com/qinzinwa/wsv_Plugin/blob/main/LICENSE" target="_blank" rel="noreferrer">查看 LICENSE 原文</a></p>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-name">火山 WSV 语言支持</p>
+      <p class="foot-meta">广州翊柯信息技术有限公司 · 开发者 qinzinwa</p>
+    </div>
+    <div class="foot-links">
+      <a href="https://github.com/qinzinwa/wsv_Plugin" target="_blank" rel="noreferrer">GitHub 仓库</a>
+      <a href="https://github.com/qinzinwa/wsv_Plugin/blob/main/LICENSE">LICENSE</a>
+      <a href="https://github.com/qinzinwa/wsv_Plugin/blob/main/CHANGELOG.md">更新日志</a>
+      <a href="https://github.com/qinzinwa/wsv_Plugin/issues">反馈问题</a>
+    </div>
+  </div>
+</footer>
+<script src="assets/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<火山程序 类型 = "通常" 版本 = 1 />
+
+包 火山.广告拦截工具
+
+类 WinAPI类
+{
+    方法 GetTopWindow <公开 静态 类型 = 变整数 @视窗.输入 = "user32.dll" @输出名 = "GetTopWindow">
+    参数 窗口 <类型 = 变整数>
+
+    方法 GetWindow <公开 静态 类型 = 变整数 @视窗.输入 = "user32.dll" @输出名 = "GetWindow">
+    参数 窗口 <类型 = 变整数>
+    参数 命令 <类型 = 整数>
+
+    方法 GetWindowTextW <公开 静态 类型 = 整数 @视窗.输入 = "user32.dll" @输出名 = "GetWindowTextW">
+    参数 窗口 <类型 = 变整数>
+    参数 缓冲 <类型 = 变整数>
+    参数 长度 <类型 = 整数>
+
+    方法 SetProcessDpiAwarenessContext <公开 静态 类型 = 整数 @视窗.输入 = "user32.dll" @输出名 = "SetProcessDpiAwarenessContext">
+    参数 DPI上下文 <类型 = 变整数>
+}

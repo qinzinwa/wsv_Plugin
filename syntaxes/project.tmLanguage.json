@@ -1,0 +1,42 @@
+{
+  "scopeName": "source.volcano-project",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#block" },
+    { "include": "#assignment" }
+  ],
+  "repository": {
+    "comment": {
+      "match": "//.*$",
+      "name": "comment.line.double-slash.volcano-project"
+    },
+    "block": {
+      "match": "\\b([A-Za-z_][A-Za-z0-9_.]*)\\b(?=\\s*\\{)",
+      "name": "entity.name.type.block.volcano-project"
+    },
+    "assignment": {
+      "match": "\\b([A-Za-z_][A-Za-z0-9_.]*)\\b\\s*(=)\\s*(.*)$",
+      "captures": {
+        "1": { "name": "variable.other.key.volcano-project" },
+        "2": { "name": "keyword.operator.assignment.volcano-project" },
+        "3": { "patterns": [{ "include": "#value" }] }
+      }
+    },
+    "value": {
+      "patterns": [
+        {
+          "match": "\"([^\"\\\\]|\\\\.)*\"",
+          "name": "string.quoted.double.volcano-project"
+        },
+        {
+          "match": "\\b(true|false)\\b",
+          "name": "constant.language.boolean.volcano-project"
+        },
+        {
+          "match": "\\b\\d+(\\.\\d+)?\\b",
+          "name": "constant.numeric.volcano-project"
+        }
+      ]
+    }
+  }
+}
