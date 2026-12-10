@@ -4,7 +4,7 @@
  * 收起后类型信息由内联提示补上，属性表本身在编辑那一行时随时能展开。
  */
 
-import { WsvIndex } from './index';
+import { WsvIndex, WsvSymbol } from './index';
 import { WsvItem } from '../parser/ast';
 
 export interface CompactRange {
@@ -23,7 +23,13 @@ export function hiddenAttributeRanges(index: WsvIndex, activeLine: number): Comp
   const visit = (items: WsvItem[]): void => {
     for (const item of items) {
       const attrs = item.attrs?.range;
-      if (attrs && (activeLine < attrs.start.line || activeLine > attrs.end.line)) {
+      // 跨行属性表靠折叠箭头收起；这里只处理单行的，
+      // 否则隐藏后那几行会变成空行
+      if (
+        attrs &&
+        attrs.start.line === attrs.end.line &&
+        (activeLine < attrs.start.line || activeLine > attrs.end.line)
+      ) {
         out.push({
           start: { line: attrs.start.line, character: attrs.start.character },
           end: { line: attrs.end.line, character: attrs.end.character },
@@ -39,4 +45,18 @@ export function hiddenAttributeRanges(index: WsvIndex, activeLine: number): Comp
   }
   visit(index.program.items);
   return out;
+}
+
+export interface CompactSummary {
+  /** 属性表当前是否收起 */
+  collapsed: boolean;
+  /** 注释；属性表收起时靠它补上说明 */
+  comment?: string;
+}
+
+/** 某个成员在当前光标位置下的收起状态 */
+export function compactSummary(symbol: WsvSymbol, activeLine: number): CompactSummary {
+  const attrs = symbol.item?.attrs?.range;
+  const collapsed = !!attrs && (activeLine < attrs.start.line || activeLine > attrs.end.line);
+  return { collapsed, comment: symbol.comment };
 }

@@ -16,6 +16,7 @@ const HIDDEN = vscode.window.createTextEditorDecorationType({
 
 export class WsvCompactAttributes {
   private readonly disposables: vscode.Disposable[] = [];
+  private lastTrigger = 0;
 
   constructor() {
     this.disposables.push(
@@ -64,5 +65,16 @@ export class WsvCompactAttributes {
       (r) => new vscode.Range(r.start.line, r.start.character, r.end.line, r.end.character),
     );
     editor.setDecorations(HIDDEN, ranges);
+    this.triggerHints();
+  }
+
+  /** 内联提示里带着注释，注释跟光标走，得手动让它重算一次 */
+  private triggerHints(): void {
+    const now = Date.now();
+    if (now - this.lastTrigger < 400) {
+      return;
+    }
+    this.lastTrigger = now;
+    void vscode.commands.executeCommand('editor.action.inlayHints.trigger').then(undefined, () => undefined);
   }
 }

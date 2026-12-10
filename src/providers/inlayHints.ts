@@ -6,6 +6,15 @@
 import * as vscode from 'vscode';
 import { getIndex } from '../parser/cache';
 import { attrValue } from '../semantics/index';
+import { compactSummary } from '../semantics/compactAttributes';
+
+/** 收起属性表后提示里最多显示多少字的注释 */
+const COMMENT_LIMIT = 48;
+
+function shorten(text: string): string {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  return flat.length > COMMENT_LIMIT ? flat.slice(0, COMMENT_LIMIT) + '…' : flat;
+}
 
 export class WsvInlayHintProvider implements vscode.InlayHintsProvider {
   provideInlayHints(
@@ -17,6 +26,12 @@ export class WsvInlayHintProvider implements vscode.InlayHintsProvider {
     }
     const index = getIndex(document.uri.toString(), document.getText());
     const hints: vscode.InlayHint[] = [];
+    const compact = vscode.workspace.getConfiguration('wsv').get<boolean>('compactAttributes.enable', true);
+    const editor = vscode.window.activeTextEditor;
+    const activeLine =
+      editor && editor.document.uri.toString() === document.uri.toString()
+        ? editor.selection.active.line
+        : -1;
 
     const push = (kind: vscode.InlayHintKind, label: string, line: number, character: number): void => {
       if (line < range.start.line || line > range.end.line) {
@@ -70,6 +85,14 @@ export class WsvInlayHintProvider implements vscode.InlayHintsProvider {
         }
         default:
           break;
+      }
+
+      // 属性表收起时把注释补到提示里，否则收起后成员就没有说明了
+      if (compact) {
+        const summary = compactSummary(sym, activeLine);
+        if (summary.collapsed && summary.comment) {
+          push(vscode.InlayHintKind.Parameter, '· ' + shorten(summary.comment), line, end.character);
+        }
       }
     }
 

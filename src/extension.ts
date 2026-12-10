@@ -73,7 +73,9 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.languages.registerInlayHintsProvider(WSV_SELECTOR, new WsvInlayHintProvider()),
     vscode.languages.registerSignatureHelpProvider(WSV_SELECTOR, new WsvSignatureHelpProvider()),
     vscode.languages.registerOnTypeFormattingEditProvider(WSV_SELECTOR, new WsvOnTypeFormattingProvider(), '\n'),
-    vscode.languages.registerCodeActionsProvider(WSV_SELECTOR, new WsvCodeActionProvider(), { providedCodeActionKinds: [vscode.CodeActionKind.QuickFix] }),
+    vscode.languages.registerCodeActionsProvider(WSV_SELECTOR, new WsvCodeActionProvider(), {
+      providedCodeActionKinds: [vscode.CodeActionKind.QuickFix, vscode.CodeActionKind.Refactor],
+    }),
   );
 
   if (config().get<boolean>('hover.enable', true)) {
