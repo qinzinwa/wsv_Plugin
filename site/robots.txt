@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://qinzinwa.github.io/wsv_Plugin/sitemap.xml
+Sitemap: https://wsv.ykeit.cn/sitemap.xml
