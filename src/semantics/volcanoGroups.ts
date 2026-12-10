@@ -22,10 +22,14 @@ export interface VolRow {
   /** 火山类表行号；属性子行为 null（不占号） */
   no: number | null;
   cells: VolCell[];
+  /** 语句块的嵌套层级，用于缩进 */
+  indent?: number;
+  /** 注释行 */
+  isComment?: boolean;
 }
 
 export interface VolBlock {
-  kind: 'package' | 'class' | 'vars' | 'consts' | 'methods' | 'params' | 'stmts';
+  kind: 'package' | 'class' | 'vars' | 'consts' | 'methods' | 'params' | 'locals' | 'stmts';
   /** 块首行的火山行号 */
   no: number;
   columns: string[];
@@ -75,6 +79,26 @@ function attrPairs(item: WsvItem | undefined): { name: string; value: string }[]
 function flag(item: WsvItem | undefined, ...names: string[]): string {
   const attrs = item?.attrs?.attributes ?? [];
   return attrs.some((a) => names.includes(a.name)) ? '✔' : '';
+}
+
+function attrText(item: WsvItem | undefined, ...names: string[]): string {
+  const attr = item?.attrs?.attributes.find((a) => names.includes(a.name));
+  if (!attr?.value) {
+    return '';
+  }
+  return attr.value.decoded !== undefined ? String(attr.value.decoded) : attr.value.text;
+}
+
+/** 方法体内的局部变量 */
+function collectLocals(items: WsvItem[], out: WsvItem[]): void {
+  for (const item of items) {
+    if (item.kind === 'var' || item.kind === 'const') {
+      out.push(item);
+    }
+    if (item.children.length) {
+      collectLocals(item.children, out);
+    }
+  }
 }
 
 function statements(
@@ -410,6 +434,55 @@ export function buildVolTable(index: WsvIndex): VolTable {
         blocks.push(pblock);
       }
 
+      // 局部变量表
+      const locals: WsvItem[] = [];
+      collectLocals(msym?.item?.children ?? [], locals);
+      if (locals.length) {
+        const lblock: VolBlock = {
+          kind: 'locals',
+          no: 0,
+          columns: ['局部变量名', '类型', '静态', '参考', '初始值', '属性名', '属性值', '备注'],
+          rows: [],
+        };
+        const rowLines: number[] = [];
+        for (const local of locals) {
+          const pairs = attrPairs(local);
+          const first = pairs[0];
+          lblock.rows.push({
+            no: null,
+            cells: [
+              { text: local.name ?? '', tone: 'name' },
+              { text: attrText(local, '类型', 'type'), tone: 'type' },
+              { text: flag(local, '静态', 'static'), tone: 'flag' },
+              { text: flag(local, '参考', 'ref'), tone: 'flag' },
+              { text: attrText(local, '值', 'value'), tone: 'value' },
+              { text: first?.name ?? '', tone: 'attr' },
+              { text: first?.value ?? '', tone: 'value' },
+              { text: attrText(local, '注释', 'explain'), tone: 'note' },
+            ],
+          });
+          rowLines.push(local.range.start.line);
+          for (const p of pairs.slice(1)) {
+            lblock.rows.push({
+              no: null,
+              cells: [
+                { text: '', tone: 'name' },
+                { text: '', tone: 'type' },
+                { text: '', tone: 'flag' },
+                { text: '', tone: 'flag' },
+                { text: '', tone: 'value' },
+                { text: p.name, tone: 'attr' },
+                { text: p.value, tone: 'value' },
+                { text: '', tone: 'note' },
+              ],
+            });
+            rowLines.push(-1);
+          }
+        }
+        lblock.lines = rowLines;
+        blocks.push(lblock);
+      }
+
       // 方法体语句树
       const stmts: { no: number; text: string; depth: number; line: number; isComment: boolean }[] = [];
       statements(msym?.item?.children ?? [], 0, stmts);
@@ -423,7 +496,12 @@ export function buildVolTable(index: WsvIndex): VolTable {
         for (const s of stmts) {
           const sn = take();
           sblock.no = sblock.no || sn;
-          sblock.rows.push({ no: sn, cells: [{ text: s.text, tone: 'dim' }] });
+          sblock.rows.push({
+            no: sn,
+            cells: [{ text: s.text, tone: s.isComment ? 'note' : 'dim' }],
+            indent: s.depth,
+            isComment: s.isComment,
+          });
           linesOf.set(sn, s.line);
           flat.push({ no: sn, line: s.line, kind: s.isComment ? 'comment' : 'statement', name: s.text });
         }

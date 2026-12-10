@@ -3,6 +3,7 @@
  */
 
 import { VolBlock, VolCell, VolRow } from './volcanoGroups';
+import { tokenizeStatement } from './statementTokens';
 
 export function esc(text: string): string {
   return String(text ?? '')
@@ -29,7 +30,25 @@ const BLOCK_TITLE: Record<string, string> = {
   consts: '常量',
   methods: '方法',
   params: '参数',
+  locals: '局部变量',
 };
+
+const TOKEN_CLASS: Record<string, string> = {
+  keyword: 'tok-kw',
+  string: 'tok-str',
+  number: 'tok-num',
+  bool: 'tok-bool',
+  comment: 'tok-cmt',
+  type: 'tok-type',
+  call: 'tok-call',
+  plain: 'tok-plain',
+};
+
+function renderTokens(text: string): string {
+  return tokenizeStatement(text)
+    .map((t) => `<span class="${TOKEN_CLASS[t.kind] ?? ''}">${esc(t.text)}</span>`)
+    .join('');
+}
 
 function cell(c: VolCell): string {
   return `<td class="${TONE[c.tone ?? 'dim'] ?? ''}">${esc(c.text)}</td>`;
@@ -54,10 +73,14 @@ export function renderVolcanoBlocks(blocks: VolBlock[]): string {
 function renderBlock(block: VolBlock): string {
   if (block.kind === 'stmts') {
     const items = block.rows
-      .map(
-        (r, i) =>
-          `<div class="stmt"><span class="sno">${r.no}</span><span class="stext" data-line="${block.lines?.[i] ?? -1}">${esc(r.cells[0]?.text ?? '')}</span></div>`,
-      )
+      .map((r, i) => {
+        const text = r.cells[0]?.text ?? '';
+        const body = r.isComment
+          ? `<span class="tok-cmt">${esc(text)}</span>`
+          : renderTokens(text);
+        const indent = (r.indent ?? 0) * 20;
+        return `<div class="stmt"><span class="sno">${r.no}</span><span class="stext" data-line="${block.lines?.[i] ?? -1}" style="padding-left:${indent}px">${body}</span></div>`;
+      })
       .join('');
     return `<div class="block stmts"><div class="bhead">语句</div>${items}</div>`;
   }
@@ -117,7 +140,14 @@ export const VOLCANO_TABLE_CSS = [
   '.stmts { padding-left: 2px; }',
   '.stmt { display: flex; gap: 10px; align-items: baseline; }',
   '.sno { width: 34px; flex: 0 0 34px; text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }',
-  '.stext { font-family: var(--code); }',
+  '.stext { font-family: var(--code); white-space: pre-wrap; }',
+  '.tok-kw { color: var(--vscode-textLink-foreground, #4b8fd6); }',
+  '.tok-bool { color: var(--vscode-textLink-foreground, #4b8fd6); }',
+  '.tok-call { color: var(--vscode-textLink-foreground, #4b8fd6); }',
+  '.tok-type { color: color-mix(in srgb, var(--vscode-textLink-foreground, #4b8fd6) 72%, var(--fg)); }',
+  '.tok-str { color: var(--vscode-textPreformat-foreground, #b5651d); }',
+  '.tok-num { color: var(--vscode-textPreformat-foreground, #b5651d); }',
+  '.tok-cmt { color: var(--dim); font-style: italic; }',
 ].join('\n');
 /** 生成完整的类表页面 HTML */
 export function buildVolcanoTableHtml(blocks: VolBlock[], file: string, total: number): string {
