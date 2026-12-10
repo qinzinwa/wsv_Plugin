@@ -172,7 +172,7 @@
     "attribute-assignment": {
       "match": "(=)[ \\t]*(?:(\"(?:[^\"\\\\]|\\\\.)*\")|('(?:[^'\\\\]|\\\\.)*')|([+-]?(?:0[xX][0-9a-fA-F]+|\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?))|(真|假|true|false)|(@)(?:(\"(?:[^\"\\\\]|\\\\.)*\")|([\\p{L}_][\\p{L}\\p{N}_.-]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_.-]*)*))|([\\p{L}_][\\p{L}\\p{N}_.-]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_.-]*)*))",
       "captures": {
-        "1": { "name": "keyword.operator.assignment.wsv" },
+        "1": { "name": "keyword.assignment.wsv" },
         "2": { "name": "string.quoted.double.wsv" },
         "3": { "name": "string.quoted.single.wsv" },
         "4": { "name": "constant.numeric.wsv" },
@@ -187,7 +187,7 @@
     "attribute-assignment-array": {
       "begin": "(=)([ \\t]*)(\\{)",
       "beginCaptures": {
-        "1": { "name": "keyword.operator.assignment.wsv" },
+        "1": { "name": "keyword.assignment.wsv" },
         "3": { "name": "punctuation.section.braces.wsv" }
       },
       "end": "\\}",
@@ -276,13 +276,13 @@
     },
 
     "comparison-operator": {
-      "match": "==|!=|<=|>=|<|>",
-      "name": "keyword.operator.comparison.wsv"
+      "match": "<>|==|!=|<=|>=",
+      "name": "keyword.comparison.wsv"
     },
 
     "assignment-operator": {
       "match": "=(?!=)",
-      "name": "keyword.operator.assignment.wsv"
+      "name": "keyword.assignment.wsv"
     },
 
     "punctuation-parens": {
