@@ -78,18 +78,6 @@ REPO = "qinzinwa/wsv_Plugin"
 PAGE = "https://github.com/" + REPO
 MANIFEST_URL = "https://raw.githubusercontent.com/%s/main/release/latest.json" % REPO
 VSIX_URL = "https://raw.githubusercontent.com/%s/main/release/volcano-wsv-%%s.vsix" % REPO
-# GitHub raw 的 CDN 缓存有 5 分钟延迟，刚发布的版本还会被读到旧清单；
-# jsDelivr 走另一条链路，缓存过期后立刻能拿到新版本
-MANIFEST_MIRRORS = (
-    "https://cdn.jsdelivr.net/gh/%s@main/release/" % REPO,
-    "https://raw.githubusercontent.com/%s/main/release/" % REPO,
-    "https://github.com/%s/raw/main/release/" % REPO,
-)
-VSIX_MIRRORS = (
-    "https://raw.githubusercontent.com/%s/main/release/" % REPO,
-    "https://cdn.jsdelivr.net/gh/%s@main/release/" % REPO,
-    "https://github.com/%s/raw/main/release/" % REPO,
-)
 GIT_URL = PAGE + ".git"
 COMPANY = "广州翊柯信息技术有限公司"
 REPO_URL = "https://github.com/" + REPO
@@ -329,7 +317,7 @@ def proxy_candidates():
     return _PROXY_CACHE
 
 
-def fetch(url, quiet=False):
+def fetch(url):
     """下载内容；先走候选代理，再回退直连"""
     errors = []
     proxies = proxy_candidates()
@@ -340,7 +328,7 @@ def fetch(url, quiet=False):
         try:
             with opener.open(req, timeout=30) as resp:
                 data = resp.read()
-            if proxy and not quiet:
+            if proxy:
                 ok("已通过代理 %s 下载" % proxy)
             return data
         except urllib.error.HTTPError as err:
@@ -353,55 +341,25 @@ def fetch(url, quiet=False):
                 "\n  可用 WSV_PROXY=http://host:port 指定代理，或先让编辑器能正常访问 GitHub。")
 
 
-def version_key(text):
-    """把版本号拆成可比较的数字列表"""
-    parts = []
-    for chunk in str(text).split("."):
-        digits = "".join(ch for ch in chunk if ch.isdigit())
-        parts.append(int(digits) if digits else 0)
-    return parts
-
-
 def fetch_manifest():
-    """各镜像都问一遍，取版本号最高的那个
-
-    GitHub raw 与 jsDelivr 的缓存过期时间不一样，发完版本总有一个还停在旧清单，
-    所以不能只看第一个能访问到的源。
-    """
-    best = None
-    for base in MANIFEST_MIRRORS:
-        url = base + "latest.json"
-        try:
-            data = json.loads(fetch(url, quiet=True).decode("utf-8"))
-        except Fail:
-            continue
-        if not isinstance(data, dict) or not data.get("version"):
-            continue
-        if best is None or version_key(data["version"]) > version_key(best["version"]):
-            data["_source"] = url
-            best = data
-    return best
+    try:
+        data = json.loads(fetch(MANIFEST_URL).decode("utf-8"))
+    except Fail:
+        return None
+    if not isinstance(data, dict) or not data.get("version"):
+        return None
+    return data
 
 
 def download_vsix(version, target):
-    override = os.environ.get("WSV_VSIX_URL")
-    urls = [override] if override else []
-    urls += [base + "volcano-wsv-%s.vsix" % version for base in VSIX_MIRRORS]
-    last = None
-    for url in urls:
-        step("下载 %s" % url)
-        try:
-            data = fetch(url)
-        except Fail as err:
-            last = err
-            continue
-        if len(data) < 1024 or data[:2] != b"PK":
-            last = Fail("下载到的不是有效的 vsix 文件（%d 字节）。" % len(data))
-            continue
-        with open(target, "wb") as fh:
-            fh.write(data)
-        return target
-    raise last or Fail("没有可用的下载地址。")
+    url = os.environ.get("WSV_VSIX_URL") or (VSIX_URL % version)
+    step("下载 %s" % url)
+    data = fetch(url)
+    if len(data) < 1024 or data[:2] != b"PK":
+        raise Fail("下载到的不是有效的 vsix 文件（%d 字节）。" % len(data))
+    with open(target, "wb") as fh:
+        fh.write(data)
+    return target
 
 
 # 编辑器主程序名：只认这几个精确名字，别用子串匹配，
@@ -572,21 +530,38 @@ def default_repo_dir():
     return os.path.join(home, "wsv_Plugin")
 
 
+def ask_clone_dir():
+    """问克隆到哪个目录，回车用默认位置"""
+    default = default_repo_dir()
+    try:
+        answer = input("克隆到哪个目录（回车用 %s）: " % default).strip().lstrip("\ufeff")
+    except EOFError:
+        answer = ""
+    if not answer:
+        return default
+    return os.path.abspath(os.path.expanduser(answer))
+
+
 def ask(question, default="y"):
+    """问一句，默认值为否时返回 False
+
+    这里必须返回布尔值：早先直接返回默认字符串，"n" 是非空字符串，
+    在 if 里反而为真，默认为否的问题照样会当成是。
+    """
     hint = "[Y/n]" if default == "y" else "[y/N]"
     try:
         answer = input("%s %s " % (question, hint)).strip().lstrip("\ufeff").lower()
     except EOFError:
-        return default
+        return default == "y"
     if not answer:
-        return default
+        return default == "y"
     return answer.startswith("y")
 
 
-def install_flow(editor, version=None):
+def install_flow(editor, version=None, allow_clone=True):
     repo_dir = None
-    if ask("是否同时把源码仓库克隆到本地（方便二次开发）？", default="n"):
-        repo_dir = clone_repo(default_repo_dir())
+    if allow_clone and ask("是否同时把源码仓库克隆到本地（方便二次开发）？", default="n"):
+        repo_dir = clone_repo(ask_clone_dir())
         local = os.path.join(repo_dir, "release")
         if os.path.isdir(local):
             names = sorted(n for n in os.listdir(local) if n.endswith(".vsix"))
@@ -625,7 +600,6 @@ def update_flow(editor):
         raise Fail("拿不到版本清单，无法检查更新。")
     latest = manifest["version"]
     field("最新版", latest)
-    field("来源", manifest.get("_source", ""))
     if manifest.get("changelog"):
         say()
         title("更新日志")
@@ -637,7 +611,7 @@ def update_flow(editor):
     if not ask("是否安装这个版本？", default="y"):
         say("已取消")
         return
-    install_flow(editor, version=latest)
+    install_flow(editor, version=latest, allow_clone=False)
 
 
 def menu():
@@ -674,7 +648,7 @@ def menu():
     elif choice == "3":
         uninstall(editor)
     elif choice == "4":
-        clone_repo(default_repo_dir())
+        clone_repo(ask_clone_dir())
     elif choice == "5":
         killed, failed = kill_editors(editor)
         if killed:
@@ -708,7 +682,7 @@ def main():
         elif action == "uninstall":
             uninstall(editor)
         elif action == "clone":
-            clone_repo(default_repo_dir())
+            clone_repo(ask_clone_dir())
         elif action == "kill":
             killed, failed = kill_editors(editor)
             if killed:
