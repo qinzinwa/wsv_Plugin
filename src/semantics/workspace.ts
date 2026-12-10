@@ -18,6 +18,8 @@ export interface WorkspaceSymbolHit {
 interface FileEntry {
   uri: vscode.Uri;
   index: WsvIndex;
+  /** 磁盘修改时间，用来发现外部编辑器（火山 IDE）改过的文件 */
+  mtime: number;
 }
 
 const MAX_FILE_SIZE = 4 * 1024 * 1024;
@@ -52,9 +54,9 @@ export class WorkspaceIndex {
     }
   }
 
-  async indexFile(uri: vscode.Uri): Promise<void> {
+  async indexFile(uri: vscode.Uri, force = false): Promise<void> {
     const key = uri.toString();
-    if (this.files.has(key)) {
+    if (this.files.has(key) && !force) {
       return;
     }
     try {
@@ -65,16 +67,36 @@ export class WorkspaceIndex {
       const bytes = await vscode.workspace.fs.readFile(uri);
       const text = Buffer.from(bytes).toString('utf8');
       const index = buildIndex(text);
-      this.files.set(key, { uri, index });
+      this.files.set(key, { uri, index, mtime: stat.mtime });
       this.feedTypeIndex(index, uri.fsPath);
     } catch {
       // 忽略无法读取的文件
     }
   }
 
+  /** 重新读取磁盘上被外部修改过的文件（源程序多在火山 IDE 里改） */
+  async refreshChanged(): Promise<void> {
+    for (const entry of [...this.files.values()]) {
+      try {
+        const stat = await vscode.workspace.fs.stat(entry.uri);
+        if (stat.mtime === entry.mtime) {
+          continue;
+        }
+        const bytes = await vscode.workspace.fs.readFile(entry.uri);
+        const text = Buffer.from(bytes).toString('utf8');
+        const index = buildIndex(text);
+        this.files.set(entry.uri.toString(), { uri: entry.uri, index, mtime: stat.mtime });
+        this.feedTypeIndex(index, entry.uri.fsPath);
+      } catch {
+        // 文件可能已被删除
+      }
+    }
+  }
+
   updateFile(uri: vscode.Uri, text: string): void {
     const index = buildIndex(text);
-    this.files.set(uri.toString(), { uri, index });
+    const prev = this.files.get(uri.toString());
+    this.files.set(uri.toString(), { uri, index, mtime: prev?.mtime ?? 0 });
     this.feedTypeIndex(index, uri.fsPath);
   }
 
@@ -91,6 +113,7 @@ export class WorkspaceIndex {
 
   removeFile(uri: vscode.Uri): void {
     this.files.delete(uri.toString());
+    typeIndex.removeFile(uri.fsPath);
   }
 
   /** 工程中出现过的属性名 */

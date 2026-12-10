@@ -106,6 +106,18 @@ export function activate(context: vscode.ExtensionContext): void {
     }
   };
 
+  /** 重新计算所有已打开的 wsv 文件的诊断 */
+  const refreshDiagnostics = (): void => {
+    if (!config().get<boolean>('diagnostics.enable', true)) {
+      return;
+    }
+    for (const doc of vscode.workspace.textDocuments) {
+      if (doc.languageId === 'wsv') {
+        diagnosticCollection.set(doc.uri, computeDiagnostics(doc));
+      }
+    }
+  };
+
   const lineStatus = new WsvLineStatus();
   context.subscriptions.push(lineStatus);
   const updateLineStatus = (): void => {
@@ -220,6 +232,30 @@ export function activate(context: vscode.ExtensionContext): void {
       () => undefined,
     );
   }
+
+  // 源程序通常在火山 IDE 里改，磁盘上的变化要重新索引，
+  // 否则跨文件类型定义停在旧快照上，会误报「未找到成员」
+  const wsvWatcher = vscode.workspace.createFileSystemWatcher('**/*.wsv');
+  context.subscriptions.push(wsvWatcher);
+  const reindex = (uri: vscode.Uri): void => {
+    void workspaceIndex.indexFile(uri, true).then(() => refreshDiagnostics());
+  };
+  wsvWatcher.onDidChange(reindex);
+  wsvWatcher.onDidCreate(reindex);
+  wsvWatcher.onDidDelete((uri) => {
+    workspaceIndex.removeFile(uri);
+    refreshDiagnostics();
+  });
+
+  // 回到窗口时补一次磁盘检查，覆盖监视器没捕捉到的改动
+  context.subscriptions.push(
+    vscode.window.onDidChangeWindowState((e) => {
+      if (!e.focused) {
+        return;
+      }
+      void workspaceIndex.refreshChanged().then(() => refreshDiagnostics());
+    }),
+  );
 
   // 扫描火山系统类库
   const scanLibrary = (): void => {
