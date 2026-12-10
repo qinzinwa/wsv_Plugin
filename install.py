@@ -78,6 +78,18 @@ REPO = "qinzinwa/wsv_Plugin"
 PAGE = "https://github.com/" + REPO
 MANIFEST_URL = "https://raw.githubusercontent.com/%s/main/release/latest.json" % REPO
 VSIX_URL = "https://raw.githubusercontent.com/%s/main/release/volcano-wsv-%%s.vsix" % REPO
+# GitHub raw 的 CDN 缓存有 5 分钟延迟，刚发布的版本还会被读到旧清单；
+# jsDelivr 走另一条链路，缓存过期后立刻能拿到新版本
+MANIFEST_MIRRORS = (
+    "https://cdn.jsdelivr.net/gh/%s@main/release/" % REPO,
+    "https://raw.githubusercontent.com/%s/main/release/" % REPO,
+    "https://github.com/%s/raw/main/release/" % REPO,
+)
+VSIX_MIRRORS = (
+    "https://raw.githubusercontent.com/%s/main/release/" % REPO,
+    "https://cdn.jsdelivr.net/gh/%s@main/release/" % REPO,
+    "https://github.com/%s/raw/main/release/" % REPO,
+)
 GIT_URL = PAGE + ".git"
 COMPANY = "广州翊柯信息技术有限公司"
 REPO_URL = "https://github.com/" + REPO
@@ -342,24 +354,38 @@ def fetch(url):
 
 
 def fetch_manifest():
-    try:
-        data = json.loads(fetch(MANIFEST_URL).decode("utf-8"))
-    except Fail:
-        return None
-    if not isinstance(data, dict) or not data.get("version"):
-        return None
-    return data
+    """按镜像顺序取清单，取到第一个带版本号的为止"""
+    for base in MANIFEST_MIRRORS:
+        url = base + "latest.json"
+        try:
+            data = json.loads(fetch(url).decode("utf-8"))
+        except Fail:
+            continue
+        if isinstance(data, dict) and data.get("version"):
+            data["_source"] = url
+            return data
+    return None
 
 
 def download_vsix(version, target):
-    url = os.environ.get("WSV_VSIX_URL") or (VSIX_URL % version)
-    step("下载 %s" % url)
-    data = fetch(url)
-    if len(data) < 1024 or data[:2] != b"PK":
-        raise Fail("下载到的不是有效的 vsix 文件（%d 字节）。" % len(data))
-    with open(target, "wb") as fh:
-        fh.write(data)
-    return target
+    override = os.environ.get("WSV_VSIX_URL")
+    urls = [override] if override else []
+    urls += [base + "volcano-wsv-%s.vsix" % version for base in VSIX_MIRRORS]
+    last = None
+    for url in urls:
+        step("下载 %s" % url)
+        try:
+            data = fetch(url)
+        except Fail as err:
+            last = err
+            continue
+        if len(data) < 1024 or data[:2] != b"PK":
+            last = Fail("下载到的不是有效的 vsix 文件（%d 字节）。" % len(data))
+            continue
+        with open(target, "wb") as fh:
+            fh.write(data)
+        return target
+    raise last or Fail("没有可用的下载地址。")
 
 
 # 编辑器主程序名：只认这几个精确名字，别用子串匹配，
@@ -583,6 +609,7 @@ def update_flow(editor):
         raise Fail("拿不到版本清单，无法检查更新。")
     latest = manifest["version"]
     field("最新版", latest)
+    field("来源", manifest.get("_source", ""))
     if manifest.get("changelog"):
         say()
         title("更新日志")
