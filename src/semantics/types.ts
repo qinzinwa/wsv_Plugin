@@ -16,6 +16,8 @@ export interface MemberInfo {
   detail?: string;
   comment?: string;
   className: string;
+  /** 方法的参数个数，用于实参个数检查 */
+  paramCount?: number;
   /** 所属文件路径（可能为空，表示来自内存索引） */
   file?: string;
   nameRange?: { start: { line: number; character: number }; end: { line: number; character: number } };
@@ -193,6 +195,7 @@ export function extractTypeInfo(index: WsvIndex, file?: string): { classes: Clas
         detail: member.detail,
         comment: member.comment,
         className: sym.name,
+        paramCount: member.kind === 'method' ? (member.item?.params.length ?? undefined) : undefined,
         file,
         nameRange: member.nameRange,
       };

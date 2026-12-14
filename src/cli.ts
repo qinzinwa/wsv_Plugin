@@ -14,12 +14,18 @@
  *   node dist/wsv-cli.mjs convert <file.wsv> 12            # 火山行号 → 源码行号
  *   node dist/wsv-cli.mjs convert <file.wsv> 42 --source    # 源码行号 → 火山行号
  *   node dist/wsv-cli.mjs outline <file.wsv>               # 类/成员大纲（紧凑）
+ *   node dist/wsv-cli.mjs check <file.wsv> [更多文件]      # 语法与语义检查
+ *   node dist/wsv-cli.mjs check <file.wsv> --src          # 附带源码行
+ *   node dist/wsv-cli.mjs check <file.wsv> --json         # 结构化
  */
 
 import { readFileSync } from 'node:fs';
 import { buildIndex } from './semantics/index';
 import { buildLineMapping } from './semantics/volcanoRows';
 import { buildStructure } from './semantics/structure';
+import { lint } from './semantics/lint';
+import { checkCallArity, checkDuplicateMembers } from './semantics/checks';
+import { TypeIndex, extractTypeInfo } from './semantics/types';
 
 const argv = process.argv.slice(2);
 const flags = new Set(argv.filter((a) => a.startsWith('--')));
@@ -28,7 +34,7 @@ const cmd = positional[0];
 const file = positional[1];
 
 if (!cmd || !file) {
-  console.error('用法: wsv-cli <line-map|convert|outline> <file.wsv> [选项]');
+  console.error('用法: wsv-cli <line-map|convert|outline|check> <file.wsv> [选项]');
   process.exit(2);
 }
 
@@ -161,6 +167,56 @@ if (cmd === 'line-map') {
       console.log(`  mth ${m.name}(${m.returnType}) @${m.line + 1}`);
     }
   }
+} else if (cmd === 'check') {
+  const files = positional.slice(1);
+  const types = new TypeIndex();
+  const loaded = files.map((f) => {
+    const src = readFileSync(f, 'utf8');
+    const idx = buildIndex(src);
+    for (const c of extractTypeInfo(idx, f).classes) {
+      types.addClass(c);
+    }
+    return { file: f, index: idx, lines: src.split(/\r?\n/) };
+  });
+
+  const found: {
+    file: string;
+    line: number;
+    severity: string;
+    code: string;
+    message: string;
+    source: string;
+  }[] = [];
+  for (const item of loaded) {
+    const diags = [
+      ...item.index.program.diagnostics,
+      ...lint(item.index.program),
+      ...checkDuplicateMembers(item.index),
+      ...checkCallArity(item.index, types),
+    ];
+    for (const d of diags) {
+      found.push({
+        file: item.file,
+        line: d.range.start.line + 1,
+        severity: d.severity,
+        code: d.code ?? '',
+        message: d.message,
+        source: clip(item.lines[d.range.start.line] ?? '', 60),
+      });
+    }
+  }
+
+  if (flags.has('json')) {
+    console.log(JSON.stringify(found));
+  } else {
+    for (const f of found) {
+      const head = `${String(f.line).padStart(4)} ${f.severity.padEnd(7)} ${f.code.padEnd(18)} ${f.message}`;
+      console.log(flags.has('src') ? `${head} | ${f.source}` : head);
+    }
+    const errors = found.filter((f) => f.severity === 'error').length;
+    console.log(`# ${found.length} 处（错误 ${errors}）`);
+  }
+  process.exit(found.some((f) => f.severity === 'error') ? 1 : 0);
 } else {
   console.error(`未知命令: ${cmd}`);
   process.exit(2);
