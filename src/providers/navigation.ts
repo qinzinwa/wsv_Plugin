@@ -8,13 +8,14 @@ import {
   Occurrence,
   WsvIndex,
   WsvSymbol,
+  attributeAt,
   occurrenceAt,
   referencesOf,
   resolveOccurrence,
 } from '../semantics/index';
 import { workspaceIndex } from '../semantics/workspace';
 import { describeLibraryClass, describeLibraryMember, volcanoLibrary } from '../semantics/library';
-import { resolveMemberAccess } from '../semantics/memberAccess';
+import { resolveMemberAccess, resolveReceiverTypeByName } from '../semantics/memberAccess';
 import { MemberInfo } from '../semantics/types';
 import { toRange } from './symbols';
 
@@ -142,6 +143,19 @@ function symbolMarkdown(symbol: WsvSymbol): string {
 export class WsvHoverProvider implements vscode.HoverProvider {
   provideHover(document: vscode.TextDocument, position: vscode.Position): vscode.Hover | undefined {
     const index = getIndex(document.uri.toString(), document.getText());
+
+    // 属性表里的属性名与属性值：这些不参与标识符收集，只能单独找
+    const attr = attributeAt(index, position);
+    if (attr) {
+      const md = new vscode.MarkdownString();
+      md.isTrusted = true;
+      md.appendMarkdown(`\`${attr.name}\` = \`${attr.value ?? ''}\``);
+      if (attr.owner) {
+        md.appendMarkdown(`\n\n属于 **${attr.owner}**`);
+      }
+      return new vscode.Hover(md);
+    }
+
     const occ = findOccurrence(index, document, position);
     if (!occ) {
       return undefined;
@@ -177,7 +191,22 @@ export class WsvHoverProvider implements vscode.HoverProvider {
     }
     const symbol = resolveOccurrence(index, occ);
     if (symbol) {
-      return new vscode.Hover(new vscode.MarkdownString(symbolMarkdown(symbol)), toRange(symbol.nameRange));
+      // 不给范围：悬停框跟着鼠标走，之前指向定义行会跳到别处
+      return new vscode.Hover(new vscode.MarkdownString(symbolMarkdown(symbol)));
+    }
+    // 成员访问但类型里找不到：说清楚是类型未知还是确实没有
+    if (occ.receiver) {
+      const type = resolveReceiverTypeByName(index, occ.receiver, occ.scope);
+      const md = new vscode.MarkdownString();
+      md.isTrusted = true;
+      md.appendMarkdown(`⚙️ **成员** · \`${occ.receiver}.${occ.name}\``);
+      md.appendMarkdown('\n\n');
+      md.appendMarkdown(
+        type
+          ? `类型 **${type}** 里没有这个成员。`
+          : '接收者的类型未知，未做成员校验。',
+      );
+      return new vscode.Hover(md);
     }
     // 系统类库回退
     const libClass = volcanoLibrary.findClass(occ.name);

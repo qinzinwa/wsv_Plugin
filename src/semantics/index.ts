@@ -357,6 +357,74 @@ function isDeeper(a: WsvSymbol, b: WsvSymbol): boolean {
   return aLines < bLines;
 }
 
+/** 光标落在属性表里的某个属性上 */
+export interface AttributeHit {
+  /** 属性名 */
+  name: string;
+  /** 属性值 */
+  value?: string;
+  /** 所属成员名 */
+  owner?: string;
+  /** 所属成员种类 */
+  kind: string;
+}
+
+function inRange(r: Rng, p: { line: number; character: number }): boolean {
+  if (p.line < r.start.line || p.line > r.end.line) {
+    return false;
+  }
+  if (p.line === r.start.line && p.character < r.start.character) {
+    return false;
+  }
+  if (p.line === r.end.line && p.character > r.end.character) {
+    return false;
+  }
+  return true;
+}
+
+/** 找出光标位置对应的属性；属性表里的内容不参与标识符收集，只能这样找 */
+export function attributeAt(
+  index: WsvIndex,
+  position: { line: number; character: number },
+): AttributeHit | undefined {
+  const visit = (items: WsvItem[]): AttributeHit | undefined => {
+    for (const item of items) {
+      const attrs = item.attrs;
+      if (attrs) {
+        for (const attr of attrs.attributes) {
+          const hitName = inRange(attr.nameRange, position);
+          const hitValue = attr.valueRange ? inRange(attr.valueRange, position) : false;
+          if (hitName || hitValue) {
+            return {
+              name: attr.name,
+              value: attr.value
+                ? attr.value.decoded !== undefined
+                  ? String(attr.value.decoded)
+                  : attr.value.text
+                : '真',
+              owner: item.name,
+              kind: item.kind,
+            };
+          }
+        }
+      }
+      const hit = visit(item.params) ?? visit(item.children);
+      if (hit) {
+        return hit;
+      }
+    }
+    return undefined;
+  };
+
+  if (index.program.package) {
+    const hit = visit([index.program.package]);
+    if (hit) {
+      return hit;
+    }
+  }
+  return visit(index.program.items);
+}
+
 /* ------------------------------------------------------------------ */
 /* 作用域解析                                                          */
 /* ------------------------------------------------------------------ */
