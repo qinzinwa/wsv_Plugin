@@ -95,6 +95,12 @@ export class TypeIndex {
       }
       found = true;
       for (const [k, v] of info.members) {
+        const old = merged.members.get(k);
+        // 同名方法参数个数不同 = 重载，参数个数没法用来判定实参个数
+        if (old && old.paramCount !== undefined && v.paramCount !== undefined && old.paramCount !== v.paramCount) {
+          old.paramCount = undefined;
+          v.paramCount = undefined;
+        }
         merged.members.set(k, v);
       }
       merged.baseClass = merged.baseClass ?? info.baseClass;

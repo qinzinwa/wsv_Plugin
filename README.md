@@ -6,7 +6,7 @@
 >
 > 关键词：火山软件开发平台、火山语言、`.wsv`、VS Code 插件、Cursor 插件、火山类表、火山行号与源码行号换算、开源语言服务、Volcano WSV language support。
 
-![构建](https://img.shields.io/badge/build-local-lightgrey) ![版本](https://img.shields.io/badge/version-0.1.1-lightgrey) ![平台](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
+![构建](https://img.shields.io/badge/build-local-lightgrey) ![版本](https://img.shields.io/badge/version-0.1.2-lightgrey) ![平台](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
 
 ---
 
@@ -26,6 +26,7 @@
 | 语言服务 | 语法诊断 | 属性表未闭合、字符串未闭合、代码块未闭合、多余右花括号、成员缺少名称、缺少文档头、同作用域重名等 |
 | 语言服务 | 语句检查 | 括号 / 引号配对检查、成员缺少类型提示 |
 | 语言服务 | 语义检查 | 同一作用域重名成员、调用实参个数与声明不符（跨文件生效） |
+| 语言服务 | 忽略诊断 | 设置 `wsv.diagnostics.ignore` 里填诊断代码（如 `call-arity`）即可屏蔽；火山 IDE 的 `.~vbak.wsv` 历史备份默认不参与索引 |
 | 工程辅助 | 格式化 | `Format Document` 将缩进规范化为 4 空格；仅在文件无语法错误时执行 |
 | 工程辅助 | 结构表格 | 以卡片式表格预览源码结构：类卡片（属性、控件区）、成员变量表、常量表、方法表（含类别 / 返回值类型 / 备注）、参数表、语句树，单元格可点击跳转源码 |
 | 工程辅助 | 控件解析 | 识别窗口、按钮等界面控件类型，解析 `@视窗.布局` 属性表为 id / pos / 标题 / 标记 |
@@ -337,6 +338,7 @@ node <扩展目录>/dist/wsv-cli.mjs outline <文件.wsv>              # 类 / �
 node <扩展目录>/dist/wsv-cli.mjs check <文件.wsv> [更多文件]      # 语法与语义检查
 node <扩展目录>/dist/wsv-cli.mjs check <文件.wsv> --src          # 附带源码行内容
 node <扩展目录>/dist/wsv-cli.mjs check <文件.wsv> --json         # 结构化
+node <扩展目录>/dist/wsv-cli.mjs check <文件.wsv> --ignore call-arity # 忽略指定诊断代码
 ```
 
 `check` 会列出属性表未闭合、代码块未闭合、缺少文档头、成员缺少类型、同一作用域重名成员、

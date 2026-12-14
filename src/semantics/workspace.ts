@@ -8,6 +8,7 @@ import * as vscode from 'vscode';
 import { WsvItem } from '../parser/ast';
 import { WsvIndex, WsvSymbol, buildIndex } from './index';
 import { extractTypeInfo, typeIndex } from './types';
+import { isBackupFile } from './index';
 
 export interface WorkspaceSymbolHit {
   uri: vscode.Uri;
@@ -50,6 +51,9 @@ export class WorkspaceIndex {
       files = [];
     }
     for (const uri of files) {
+      if (isBackupFile(uri.fsPath)) {
+        continue; // 火山 IDE 的历史备份，不是源码
+      }
       await this.indexFile(uri);
     }
   }

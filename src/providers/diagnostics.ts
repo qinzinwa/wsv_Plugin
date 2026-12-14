@@ -22,6 +22,10 @@ function severityOf(s: string): vscode.DiagnosticSeverity {
 export function computeDiagnostics(document: vscode.TextDocument): vscode.Diagnostic[] {
   const index = getIndex(document.uri.toString(), document.getText());
   const out: vscode.Diagnostic[] = [];
+  const ignored = new Set(
+    vscode.workspace.getConfiguration('wsv').get<string[]>('diagnostics.ignore', []),
+  );
+  const skip = (code?: string): boolean => !!code && ignored.has(code);
 
   for (const diag of index.program.diagnostics) {
     const d = new vscode.Diagnostic(
@@ -53,6 +57,9 @@ export function computeDiagnostics(document: vscode.TextDocument): vscode.Diagno
   }
 
   for (const diag of checkDuplicateMembers(index)) {
+    if (skip(diag.code)) {
+      continue;
+    }
     const d = new vscode.Diagnostic(
       new vscode.Range(
         diag.range.start.line,
@@ -69,6 +76,9 @@ export function computeDiagnostics(document: vscode.TextDocument): vscode.Diagno
   }
 
   for (const diag of checkCallArity(index)) {
+    if (skip(diag.code)) {
+      continue;
+    }
     const d = new vscode.Diagnostic(
       new vscode.Range(
         diag.range.start.line,
@@ -85,6 +95,9 @@ export function computeDiagnostics(document: vscode.TextDocument): vscode.Diagno
   }
 
   for (const diag of lint(index.program)) {
+    if (skip(diag.code)) {
+      continue;
+    }
     const d = new vscode.Diagnostic(
       new vscode.Range(
         diag.range.start.line,
@@ -103,6 +116,9 @@ export function computeDiagnostics(document: vscode.TextDocument): vscode.Diagno
   }
 
   for (const diag of checkMemberAccess(index)) {
+    if (skip(diag.code)) {
+      continue;
+    }
     const d = new vscode.Diagnostic(
       new vscode.Range(
         diag.range.start.line,

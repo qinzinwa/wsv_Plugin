@@ -155,7 +155,8 @@ export function buildIndex(text: string): WsvIndex {
         scopes.push(sym);
         sym.children = buildChildren(item.children, sym, true);
       } else if (item.kind === 'method') {
-        sym.scopeRange = item.blockRange;
+        // 方法的作用域要含参数行：参数写在方法定义与代码块之间，不在块里
+        sym.scopeRange = item.range;
         scopes.push(sym);
         for (const param of item.params) {
           const ps = symbolOf(param, sym);
@@ -244,7 +245,10 @@ export function collectOccurrences(text: string, program: WsvProgram): Occurrenc
   const lines = text.split('\n');
   let offset = 0;
   for (let lineNo = 0; lineNo < lines.length; lineNo++) {
-    const raw = lines[lineNo].replace(/\r$/, '');
+    // 偏移量按原始行（含行尾 \r）累加：去掉 \r 再加 1 会让 CRLF 文件每行都少算一个字符，
+    // 位置越靠后偏得越多，悬停与跳转会落到别的标识符上
+    const original = lines[lineNo];
+    const raw = original.replace(/\r$/, '');
     const trimmed = raw.trim();
     if (!trimmed.startsWith('#') && !trimmed.startsWith('//')) {
       let i = 0;
@@ -296,7 +300,7 @@ export function collectOccurrences(text: string, program: WsvProgram): Occurrenc
         i++;
       }
     }
-    offset += raw.length + 1;
+    offset += original.length + 1;
   }
   return occurrences;
 }
@@ -423,6 +427,16 @@ export function attributeAt(
     }
   }
   return visit(index.program.items);
+}
+
+/**
+ * 火山 IDE 的历史备份文件（如 main_13.~vbak.wsv）。
+ *
+ * 这些是旧版本的源码，索引进来会与当前代码的同名成员互相覆盖，
+ * 造成「实参个数不符」之类的假报错，所以直接跳过。
+ */
+export function isBackupFile(path: string): boolean {
+  return /\.~vbak\.wsv$/i.test(path);
 }
 
 /* ------------------------------------------------------------------ */

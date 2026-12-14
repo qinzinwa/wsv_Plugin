@@ -47,6 +47,19 @@ export function hiddenAttributeRanges(index: WsvIndex, activeLine: number): Comp
   return out;
 }
 
+/**
+ * 属性表已经展开时（光标在成员所在行），这个成员的内联提示就该让位。
+ *
+ * 属性表里已经写着「类型 = X」，再显示一遍灰色的类型提示就是重复。
+ */
+export function hintHiddenByAttribute(symbol: WsvSymbol, activeLine: number): boolean {
+  const attrs = symbol.item?.attrs?.range;
+  if (!attrs) {
+    return false;
+  }
+  return activeLine >= attrs.start.line && activeLine <= attrs.end.line;
+}
+
 export interface CompactSummary {
   /** 属性表当前是否收起 */
   collapsed: boolean;

@@ -17,6 +17,7 @@
  *   node dist/wsv-cli.mjs check <file.wsv> [更多文件]      # 语法与语义检查
  *   node dist/wsv-cli.mjs check <file.wsv> --src          # 附带源码行
  *   node dist/wsv-cli.mjs check <file.wsv> --json         # 结构化
+ *   node dist/wsv-cli.mjs check <file.wsv> --ignore call-arity # 忽略指定诊断代码
  */
 
 import { readFileSync } from 'node:fs';
@@ -29,7 +30,15 @@ import { TypeIndex, extractTypeInfo } from './semantics/types';
 
 const argv = process.argv.slice(2);
 const flags = new Set(argv.filter((a) => a.startsWith('--')));
-const positional = argv.filter((a) => !a.startsWith('--'));
+/** 带值的选项：它们的下一个参数是值，不是位置参数 */
+const VALUE_FLAGS = new Set(['--grep', '--around', '--ignore']);
+const positional = argv.filter((a, i) => {
+  if (a.startsWith('--')) {
+    return false;
+  }
+  const prev = argv[i - 1];
+  return !(prev && VALUE_FLAGS.has(prev));
+});
 const cmd = positional[0];
 const file = positional[1];
 
@@ -179,6 +188,13 @@ if (cmd === 'line-map') {
     return { file: f, index: idx, lines: src.split(/\r?\n/) };
   });
 
+  const ignore = new Set(
+    (opt('ignore') ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  );
+
   const found: {
     file: string;
     line: number;
@@ -195,6 +211,9 @@ if (cmd === 'line-map') {
       ...checkCallArity(item.index, types),
     ];
     for (const d of diags) {
+      if (d.code && ignore.has(d.code)) {
+        continue;
+      }
       found.push({
         file: item.file,
         line: d.range.start.line + 1,

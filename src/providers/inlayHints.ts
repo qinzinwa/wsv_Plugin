@@ -6,7 +6,7 @@
 import * as vscode from 'vscode';
 import { getIndex } from '../parser/cache';
 import { attrValue } from '../semantics/index';
-import { compactSummary } from '../semantics/compactAttributes';
+import { compactSummary, hintHiddenByAttribute } from '../semantics/compactAttributes';
 
 /** 收起属性表后提示里最多显示多少字的注释 */
 const COMMENT_LIMIT = 48;
@@ -27,12 +27,11 @@ export class WsvInlayHintProvider implements vscode.InlayHintsProvider {
     const index = getIndex(document.uri.toString(), document.getText());
     const hints: vscode.InlayHint[] = [];
     const compact = vscode.workspace.getConfiguration('wsv').get<boolean>('compactAttributes.enable', true);
-    const editor = vscode.window.activeTextEditor;
-    const active =
-      editor && editor.document.uri.toString() === document.uri.toString()
-        ? editor.selection.active
-        : undefined;
-    const activeLine = active ? active.line : -1;
+    // 用这份文档自己的编辑器：面板或别的文件拿到焦点时，activeTextEditor 可能不是它
+    const editor = vscode.window.visibleTextEditors.find(
+      (e) => e.document.uri.toString() === document.uri.toString(),
+    );
+    const activeLine = editor ? editor.selection.active.line : -1;
 
     const push = (kind: vscode.InlayHintKind, label: string, line: number, character: number): void => {
       if (line < range.start.line || line > range.end.line) {
@@ -48,9 +47,8 @@ export class WsvInlayHintProvider implements vscode.InlayHintsProvider {
       if (!sym.nameRange) {
         continue;
       }
-      // 光标就在这个成员的属性表里时不再提示：原始的类型就在眼前，重复
-      const attrs = sym.item?.attrs?.range;
-      if (attrs && active && active.line >= attrs.start.line && active.line <= attrs.end.line) {
+      // 属性表已经展开时不再提示：原始的类型就在眼前，重复
+      if (hintHiddenByAttribute(sym, activeLine)) {
         continue;
       }
       const line = sym.nameRange.start.line;
