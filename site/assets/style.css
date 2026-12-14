@@ -136,6 +136,9 @@ button { font-family: var(--sans); }
 }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; }
 .hero .cta { justify-content: flex-start; }
+.hero-attribution { margin: 16px 0 0; font-size: 13px; color: var(--ink-3); }
+.hero-attribution a { color: var(--fire-deep); text-decoration: none; }
+.hero-attribution a:hover { text-decoration: underline; }
 .btn {
   display: inline-block;
   padding: 10px 18px;
