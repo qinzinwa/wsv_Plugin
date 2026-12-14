@@ -33,21 +33,19 @@ const BLOCK_TITLE: Record<string, string> = {
   locals: '局部变量',
 };
 
-const TOKEN_CLASS: Record<string, string> = {
-  operator: 'tok-op',
-  keyword: 'tok-kw',
-  string: 'tok-str',
-  number: 'tok-num',
-  bool: 'tok-bool',
-  comment: 'tok-cmt',
-  type: 'tok-type',
-  call: 'tok-call',
-  plain: 'tok-plain',
-};
+/** scope → CSS 变量名 */
+function tokenVar(scope: string): string {
+  return '--tok-' + scope.replace(/\./g, '-');
+}
 
 function renderTokens(text: string): string {
   return tokenizeStatement(text)
-    .map((t) => `<span class="${TOKEN_CLASS[t.kind] ?? ''}">${esc(t.text)}</span>`)
+    .map((t) => {
+      if (t.scope === 'source.wsv') {
+        return esc(t.text);
+      }
+      return `<span style="color:var(${tokenVar(t.scope)}, var(--vscode-editor-foreground))">${esc(t.text)}</span>`;
+    })
     .join('');
 }
 
@@ -142,18 +140,19 @@ export const VOLCANO_TABLE_CSS = [
   '.stmt { display: flex; gap: 10px; align-items: baseline; }',
   '.sno { width: 34px; flex: 0 0 34px; text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }',
   '.stext { font-family: var(--code); white-space: pre-wrap; }',
-  '.tok-op { color: var(--vscode-textLink-foreground, #4b8fd6); font-weight: 600; }',
-  '.tok-kw { color: var(--vscode-textLink-foreground, #4b8fd6); }',
-  '.tok-bool { color: var(--vscode-textLink-foreground, #4b8fd6); }',
-  '.tok-call { color: var(--vscode-textLink-foreground, #4b8fd6); }',
-  '.tok-type { color: color-mix(in srgb, var(--vscode-textLink-foreground, #4b8fd6) 72%, var(--fg)); }',
-  '.tok-str { color: var(--vscode-textPreformat-foreground, #b5651d); }',
-  '.tok-num { color: var(--vscode-textPreformat-foreground, #b5651d); }',
   '.tok-cmt { color: var(--dim); font-style: italic; }',
 ].join('\n');
 /** 生成完整的类表页面 HTML */
-export function buildVolcanoTableHtml(blocks: VolBlock[], file: string, total: number): string {
+export function buildVolcanoTableHtml(
+  blocks: VolBlock[],
+  file: string,
+  total: number,
+  scopeColors: Record<string, string> = {},
+): string {
   const body = renderVolcanoBlocks(blocks);
+  const vars = Object.entries(scopeColors)
+    .map(([scope, color]) => `  ${tokenVar(scope)}: ${color};`)
+    .join('\n');
   return [
     '<!DOCTYPE html>',
     '<html lang="zh-CN">',
@@ -162,6 +161,7 @@ export function buildVolcanoTableHtml(blocks: VolBlock[], file: string, total: n
     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\';" />',
     '<title>火山类表</title>',
     '<style>',
+    vars ? `:root {\n${vars}\n}\n` : '',
     VOLCANO_TABLE_CSS,
     '</style>',
     '</head>',

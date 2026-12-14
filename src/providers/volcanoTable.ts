@@ -10,6 +10,7 @@ import { getIndex } from '../parser/cache';
 import { buildVolTable } from '../semantics/volcanoGroups';
 import { buildVolcanoTableHtml } from '../semantics/volcanoHtml';
 import { revealSourceLine } from './reveal';
+import { loadScopeColors } from './themeColors';
 
 export class WsvVolcanoTable {
   static show(document: vscode.TextDocument): void {
@@ -24,7 +25,8 @@ export class WsvVolcanoTable {
       { enableScripts: true, retainContextWhenHidden: true },
     );
 
-    panel.webview.html = buildVolcanoTableHtml(table.blocks, file, table.flat.length);
+    // 类表的着色按当前主题的 scope 颜色来，和源码里保持一致
+    panel.webview.html = buildVolcanoTableHtml(table.blocks, file, table.flat.length, loadScopeColors());
 
     panel.webview.onDidReceiveMessage((msg: { type?: string; line?: number }) => {
       if (msg?.type === 'reveal' && typeof msg.line === 'number') {

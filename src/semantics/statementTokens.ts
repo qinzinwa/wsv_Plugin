@@ -1,22 +1,13 @@
 /**
- * 语句着色：把一条语句拆成关键字 / 字符串 / 数字 / 注释等片段。
+ * 语句着色：把一条语句拆成带 scope 的片段。
  *
- * 官方类表里语句是带颜色的，这里给出同样的观感。
+ * scope 与语法文件 source.wsv 保持一致，类表视图按同一套 scope 取主题颜色，
+ * 显示效果就和源码里一样。
  */
 
-export type StmtTokenKind =
-  | 'keyword'
-  | 'string'
-  | 'number'
-  | 'bool'
-  | 'comment'
-  | 'type'
-  | 'call'
-  | 'operator'
-  | 'plain';
-
 export interface StmtToken {
-  kind: StmtTokenKind;
+  /** TextMate scope */
+  scope: string;
   text: string;
 }
 
@@ -62,7 +53,7 @@ export function tokenizeStatement(text: string): StmtToken[] {
 
   const flush = (): void => {
     if (plain) {
-      tokens.push({ kind: 'plain', text: plain });
+      tokens.push({ scope: 'source.wsv', text: plain });
       plain = '';
     }
   };
@@ -73,7 +64,7 @@ export function tokenizeStatement(text: string): StmtToken[] {
 
     if (c === '/' && text[i + 1] === '/') {
       flush();
-      tokens.push({ kind: 'comment', text: text.slice(i) });
+      tokens.push({ scope: 'comment.line.wsv', text: text.slice(i) });
       break;
     }
 
@@ -84,7 +75,10 @@ export function tokenizeStatement(text: string): StmtToken[] {
         j += text[j] === '\\' ? 2 : 1;
       }
       j = Math.min(j + 1, text.length);
-      tokens.push({ kind: 'string', text: text.slice(i, j) });
+      tokens.push({
+        scope: c === '"' ? 'string.quoted.double.wsv' : 'string.quoted.single.wsv',
+        text: text.slice(i, j),
+      });
       i = j;
       continue;
     }
@@ -92,8 +86,15 @@ export function tokenizeStatement(text: string): StmtToken[] {
     const op = OPERATOR_MATH[text.slice(i, i + 2)];
     if (op) {
       flush();
-      tokens.push({ kind: 'operator', text: op });
+      tokens.push({ scope: 'keyword.comparison.wsv', text: op });
       i += 2;
+      continue;
+    }
+
+    if (c === '=') {
+      flush();
+      tokens.push({ scope: 'keyword.assignment.wsv', text: c });
+      i++;
       continue;
     }
 
@@ -103,34 +104,55 @@ export function tokenizeStatement(text: string): StmtToken[] {
       while (j < text.length && /[0-9a-fA-FxX.]/.test(text[j])) {
         j++;
       }
-      tokens.push({ kind: 'number', text: text.slice(i, j) });
+      tokens.push({ scope: 'constant.numeric.wsv', text: text.slice(i, j) });
       i = j;
       continue;
     }
 
     if (isWordChar(c)) {
+      // 标识符链：文本类.取文本左边 —— 整条链一起判断是调用还是成员访问
+      const parts: string[] = [];
       let j = i;
-      while (j < text.length && isWordChar(text[j])) {
-        j++;
+      while (true) {
+        let end = j;
+        while (end < text.length && isWordChar(text[end])) {
+          end++;
+        }
+        parts.push(text.slice(j, end));
+        j = end;
+        let k = j;
+        while (k < text.length && (text[k] === ' ' || text[k] === '\t')) {
+          k++;
+        }
+        if (text[k] === '.' && isWordChar(text[k + 1] ?? '')) {
+          j = k + 1;
+          continue;
+        }
+        j = k;
+        break;
       }
-      const word = text.slice(i, j);
-      let k = j;
-      while (k < text.length && (text[k] === ' ' || text[k] === '\t')) {
-        k++;
-      }
-      const next = text[k];
-      let kind: StmtTokenKind = 'plain';
-      if (KEYWORDS.has(word)) {
-        kind = 'keyword';
-      } else if (BOOLEANS.has(word)) {
-        kind = 'bool';
-      } else if (next === '(') {
-        kind = 'call';
-      } else if (next === '.') {
-        kind = 'type';
-      }
+      const isCall = text[j] === '(';
+      const first = parts[0];
+      const scope = KEYWORDS.has(first)
+        ? 'keyword.control.wsv'
+        : BOOLEANS.has(first)
+          ? 'constant.language.boolean.wsv'
+          : isCall
+            ? 'entity.name.function.wsv'
+            : parts.length > 1
+              ? 'support.type.wsv'
+              : 'source.wsv';
       flush();
-      tokens.push({ kind, text: word });
+      parts.forEach((part, idx) => {
+        if (idx === 0) {
+          tokens.push({ scope, text: part });
+          return;
+        }
+        tokens.push({
+          scope: isCall ? 'entity.name.function.wsv' : 'variable.other.property.wsv',
+          text: part,
+        });
+      });
       i = j;
       continue;
     }
