@@ -28,10 +28,11 @@ export class WsvInlayHintProvider implements vscode.InlayHintsProvider {
     const hints: vscode.InlayHint[] = [];
     const compact = vscode.workspace.getConfiguration('wsv').get<boolean>('compactAttributes.enable', true);
     const editor = vscode.window.activeTextEditor;
-    const activeLine =
+    const active =
       editor && editor.document.uri.toString() === document.uri.toString()
-        ? editor.selection.active.line
-        : -1;
+        ? editor.selection.active
+        : undefined;
+    const activeLine = active ? active.line : -1;
 
     const push = (kind: vscode.InlayHintKind, label: string, line: number, character: number): void => {
       if (line < range.start.line || line > range.end.line) {
@@ -45,6 +46,11 @@ export class WsvInlayHintProvider implements vscode.InlayHintsProvider {
 
     for (const sym of index.allSymbols) {
       if (!sym.nameRange) {
+        continue;
+      }
+      // 光标就在这个成员的属性表里时不再提示：原始的类型就在眼前，重复
+      const attrs = sym.item?.attrs?.range;
+      if (attrs && active && active.line >= attrs.start.line && active.line <= attrs.end.line) {
         continue;
       }
       const line = sym.nameRange.start.line;
