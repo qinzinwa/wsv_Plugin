@@ -352,6 +352,8 @@ export class WsvStructurePanel {
     color: var(--dim); border-bottom: 1px solid var(--line); padding: 5px 8px; text-transform: uppercase;
   }
   table.grid td { padding: 5px 8px; border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); vertical-align: top; }
+  /* 属性值可能是很长的布局串，不换行会把整张表撑爆 */
+  table.grid td, table.grid th { overflow-wrap: anywhere; word-break: break-word; max-width: 420px; }
   table.grid tr:hover td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
   table.grid tr.sub td { color: var(--dim); font-size: .92em; }
   td.k { color: var(--dim); }

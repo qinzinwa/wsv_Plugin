@@ -84,14 +84,15 @@ export class WsvLineMapPanel {
     border-radius: 4px;
     font-family: var(--code);
   }
-  table { border-collapse: collapse; width: 100%; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+  td, th { overflow-wrap: anywhere; word-break: break-word; }
   th {
     text-align: left; font-size: .78em; color: var(--dim); font-weight: 600;
     border-bottom: 1px solid var(--line); padding: 4px 8px;
   }
   td { padding: 3px 8px; border-bottom: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
-  td.v, td.s { width: 78px; font-variant-numeric: tabular-nums; color: var(--dim); }
-  td.k { width: 46px; color: var(--dim); }
+  td.v, td.s { width: 64px; font-variant-numeric: tabular-nums; color: var(--dim); }
+  td.k { width: 44px; color: var(--dim); }
   td.n { font-family: var(--code); }
   tr:hover td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
   tr { cursor: pointer; }

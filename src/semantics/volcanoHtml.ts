@@ -129,6 +129,8 @@ export const VOLCANO_TABLE_CSS = [
   'table.grid { border-collapse: collapse; font-size: .92em; }',
   'table.grid th { text-align: left; font-weight: 600; font-size: .92em; color: var(--fg); border: 1px solid var(--line); padding: 3px 10px; background: color-mix(in srgb, var(--line) 22%, transparent); }',
   'table.grid td { border: 1px solid var(--line); padding: 3px 10px; vertical-align: top; }',
+  // 属性值可能是很长的布局串，不换行会把整张表撑爆、其它列被压成竖条
+  'table.grid td, table.grid th { overflow-wrap: anywhere; word-break: break-word; max-width: 420px; }',
   '.c-name { color: var(--accent); }',
   '.c-type { color: var(--ok); }',
   '.c-flag { color: var(--accent); text-align: center; }',
@@ -139,7 +141,7 @@ export const VOLCANO_TABLE_CSS = [
   '.stmts { padding-left: 2px; }',
   '.stmt { display: flex; gap: 10px; align-items: baseline; }',
   '.sno { width: 34px; flex: 0 0 34px; text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }',
-  '.stext { font-family: var(--code); white-space: pre-wrap; }',
+  '.stext { font-family: var(--code); white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }',
   '.tok-cmt { color: var(--dim); font-style: italic; }',
 ].join('\n');
 /** 生成完整的类表页面 HTML */
