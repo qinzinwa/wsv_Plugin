@@ -101,19 +101,70 @@ function collectLocals(items: WsvItem[], out: WsvItem[]): void {
   }
 }
 
+interface StmtRow {
+  text: string;
+  depth: number;
+  line: number;
+  isComment: boolean;
+}
+
+interface BlockSpan {
+  /** 块内首行（0 基，含） */
+  start: number;
+  /** 块内末行（0 基，含） */
+  end: number;
+  /** 块内语句的层级 */
+  depth: number;
+}
+
 function statements(
   items: WsvItem[],
   depth: number,
-  out: { no: number; text: string; depth: number; line: number; isComment: boolean }[],
+  out: StmtRow[],
+  blocks: BlockSpan[],
 ): void {
   for (const item of items) {
     if (item.kind === 'statement' || item.kind === 'comment') {
-      out.push({ no: 0, text: (item.content ?? '').trim(), depth, line: item.range.start.line, isComment: item.kind === 'comment' });
+      out.push({ text: (item.content ?? '').trim(), depth, line: item.range.start.line, isComment: item.kind === 'comment' });
+    }
+    if (item.blockRange) {
+      blocks.push({
+        start: item.blockRange.start.line + 1,
+        end: item.blockRange.end.line - 1,
+        depth: depth + 1,
+      });
     }
     if (item.children.length) {
-      statements(item.children, depth + 1, out);
+      statements(item.children, depth + 1, out, blocks);
     }
   }
+}
+
+/**
+ * 方法体里的空行也要占一行号，火山类表就是这么排的。
+ *
+ * 大括号不占号，所以只统计被语句或局部变量占用的行之外的空行。
+ */
+function blankLines(text: string | undefined, blocks: BlockSpan[], taken: Set<number>): StmtRow[] {
+  if (!text) {
+    return [];
+  }
+  const lines = text.split(/\r?\n/);
+  const out: StmtRow[] = [];
+  const seen = new Set<number>();
+  for (const span of blocks) {
+    for (let line = span.start; line <= span.end; line++) {
+      if (seen.has(line) || taken.has(line)) {
+        continue;
+      }
+      if ((lines[line] ?? '').trim() !== '') {
+        continue;
+      }
+      seen.add(line);
+      out.push({ text: '', depth: span.depth, line, isComment: false });
+    }
+  }
+  return out;
 }
 
 /** 每个块内每行对应的源码行（0 基），-1 表示无对应位置 */
@@ -131,7 +182,7 @@ export interface VolTable {
   flat: { no: number; line: number; kind: string; name: string }[];
 }
 
-export function buildVolTable(index: WsvIndex): VolTable {
+export function buildVolTable(index: WsvIndex, text?: string): VolTable {
   const blocks: VolBlock[] = [];
   const flat: { no: number; line: number; kind: string; name: string }[] = [];
   let no = 0;
@@ -434,7 +485,7 @@ export function buildVolTable(index: WsvIndex): VolTable {
         blocks.push(pblock);
       }
 
-      // 局部变量表
+      // 局部变量表：火山类表里局部变量也占行号
       const locals: WsvItem[] = [];
       collectLocals(msym?.item?.children ?? [], locals);
       if (locals.length) {
@@ -448,8 +499,10 @@ export function buildVolTable(index: WsvIndex): VolTable {
         for (const local of locals) {
           const pairs = attrPairs(local);
           const first = pairs[0];
+          const n = take();
+          lblock.no = lblock.no || n;
           lblock.rows.push({
-            no: null,
+            no: n,
             cells: [
               { text: local.name ?? '', tone: 'name' },
               { text: attrText(local, '类型', 'type'), tone: 'type' },
@@ -462,6 +515,8 @@ export function buildVolTable(index: WsvIndex): VolTable {
             ],
           });
           rowLines.push(local.range.start.line);
+          linesOf.set(n, local.range.start.line);
+          flat.push({ no: n, line: local.range.start.line, kind: 'var', name: local.name ?? '' });
           for (const p of pairs.slice(1)) {
             lblock.rows.push({
               no: null,
@@ -484,8 +539,23 @@ export function buildVolTable(index: WsvIndex): VolTable {
       }
 
       // 方法体语句树
-      const stmts: { no: number; text: string; depth: number; line: number; isComment: boolean }[] = [];
-      statements(msym?.item?.children ?? [], 0, stmts);
+      const stmts: StmtRow[] = [];
+      const spans: BlockSpan[] = [];
+      const methodItem = msym?.item;
+      if (methodItem?.blockRange) {
+        spans.push({
+          start: methodItem.blockRange.start.line + 1,
+          end: methodItem.blockRange.end.line - 1,
+          depth: 0,
+        });
+      }
+      statements(methodItem?.children ?? [], 0, stmts, spans);
+      const taken = new Set<number>(stmts.map((s) => s.line));
+      for (const local of locals) {
+        taken.add(local.range.start.line);
+      }
+      stmts.push(...blankLines(text, spans, taken));
+      stmts.sort((a, b) => a.line - b.line);
       if (stmts.length) {
         const sblock: VolBlock = {
           kind: 'stmts',

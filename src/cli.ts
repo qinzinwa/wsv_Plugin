@@ -78,7 +78,7 @@ function clip(s: string, max: number): string {
 }
 
 if (cmd === 'line-map') {
-  const mapping = buildLineMapping(index);
+  const mapping = buildLineMapping(index, text);
   let rows = mapping.rows;
 
   const grep = opt('grep');
@@ -133,7 +133,7 @@ if (cmd === 'line-map') {
     console.error('请提供整数行号');
     process.exit(2);
   }
-  const mapping = buildLineMapping(index);
+  const mapping = buildLineMapping(index, text);
   if (flags.has('source')) {
     const v = mapping.sourceToVolcano.get(value);
     console.log(v ?? `无对应火山行(${value})`);

@@ -6,7 +6,7 @@
 >
 > 关键词：火山软件开发平台、火山语言、`.wsv`、VS Code 插件、Cursor 插件、火山类表、火山行号与源码行号换算、开源语言服务、Volcano WSV language support。
 
-![构建](https://img.shields.io/badge/build-local-lightgrey) ![版本](https://img.shields.io/badge/version-0.1.2-lightgrey) ![平台](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
+![构建](https://img.shields.io/badge/build-local-lightgrey) ![版本](https://img.shields.io/badge/version-0.1.3-lightgrey) ![平台](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
 
 ---
 

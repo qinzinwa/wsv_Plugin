@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'fs';
 import { buildIndex } from '../src/semantics/index';
 
 const CRLF = [
@@ -10,6 +9,7 @@ const CRLF = [
   '    方法 B',
   '    {',
   '        标记值 = 1',
+  '        返回 (标记值)',
   '    }',
   '}',
   '',
@@ -18,24 +18,18 @@ const CRLF = [
 describe('标识符偏移量', () => {
   it('CRLF 文件里的偏移量与真实位置一致', () => {
     const index = buildIndex(CRLF);
-    const occ = index.occurrences.find((o) => o.name === '标记值');
-    expect(occ?.start).toBe(CRLF.indexOf('标记值'));
-    expect(occ?.end).toBe(CRLF.indexOf('标记值') + '标记值'.length);
+    for (const name of ['标记值', '返回', 'B', 'A']) {
+      const occ = index.occurrences.find((o) => o.name === name);
+      expect(occ?.start).toBe(CRLF.indexOf(name));
+      expect(occ?.end).toBe(CRLF.indexOf(name) + name.length);
+    }
   });
 
-  it('真实工程（CRLF）里靠后的标识符也不会偏移', () => {
-    const path = 'D:/Projects/noonzhe_Copytips/noonzhe_Copytips/main.wsv';
-    const text = readFileSync(path, 'utf8');
+  it('靠后的行也不偏移', () => {
+    const many = Array.from({ length: 40 }, (_, i) => '    变量 变量' + i + ' <类型 = 整数>').join('\r\n');
+    const text = CRLF.replace('        标记值 = 1', many);
     const index = buildIndex(text);
-    const lines = text.split('\r\n');
-    const lineNo = 1727; // 1 基
-    const name = '标记值';
-    const column = lines[lineNo - 1].indexOf(name);
-    const expected = text.indexOf(name, lines.slice(0, lineNo - 1).join('\r\n').length);
-    const occ = index.occurrences.find(
-      (o) => o.name === name && o.range.start.line === lineNo - 1,
-    );
-    expect(column).toBeGreaterThan(-1);
-    expect(occ?.start).toBe(expected);
+    const occ = index.occurrences.find((o) => o.name === '变量39');
+    expect(occ?.start).toBe(text.indexOf('变量39'));
   });
 });

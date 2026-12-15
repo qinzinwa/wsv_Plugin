@@ -15,7 +15,7 @@ import { loadScopeColors } from './themeColors';
 export class WsvVolcanoTable {
   static show(document: vscode.TextDocument): void {
     const index = getIndex(document.uri.toString(), document.getText());
-    const table = buildVolTable(index);
+    const table = buildVolTable(index, document.getText());
     const file = document.uri.fsPath.split(/[\\/]/).pop() ?? '';
 
     const panel = vscode.window.createWebviewPanel(

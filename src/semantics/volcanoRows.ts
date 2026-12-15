@@ -41,8 +41,8 @@ export interface LineMapping {
 }
 
 /** 生成火山表格行序列（与官方类表编号一致） */
-export function buildVolcanoRows(index: WsvIndex): VolcanoRow[] {
-  const table = buildVolTable(index);
+export function buildVolcanoRows(index: WsvIndex, text?: string): VolcanoRow[] {
+  const table = buildVolTable(index, text);
   return table.flat.map((r) => ({
     no: r.no,
     kind: r.kind,
@@ -52,8 +52,8 @@ export function buildVolcanoRows(index: WsvIndex): VolcanoRow[] {
   }));
 }
 
-export function buildLineMapping(index: WsvIndex): LineMapping {
-  const rows = buildVolcanoRows(index);
+export function buildLineMapping(index: WsvIndex, text?: string): LineMapping {
+  const rows = buildVolcanoRows(index, text);
   const volcanoToSource = new Map<number, number>();
   const sourceToVolcano = new Map<number, number>();
   for (const row of rows) {
